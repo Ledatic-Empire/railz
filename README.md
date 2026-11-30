@@ -19,7 +19,7 @@ On x86-64 Linux with gcc, curl and OpenSSL 3:
     ./open.sh
 
 It fetches the model (335 MB) and the token table from this repository's release, checks their hashes,
-assembles the decoder and runs three checks. Expect about 50 minutes on a two-core machine: the model
+assembles the decoder and runs three checks. Expect about 55 minutes on a two-core machine: the model
 runs on one thread, at about 0.4 s a token. The last lines should read:
 
     ok   the archive opens on this chip: OPENED: 10000 bytes, sha256 321868b6f37a7bc0b1253c7fa04c3823de4a6f4a61f939cd514720d2aef38284; ...
@@ -50,6 +50,7 @@ The hash to expect is not ours to choose: it is the SHA-256 of the first 10,000 
 | 2026-11-20 | Apple M4 (wrote the archive) | opens; the planted decoder fails at chunk 0 |
 | 2026-11-20 | Apple M1 | opens to the same SHA-256; writes the same 1,329 bytes |
 | 2026-11-20 | AMD EPYC 9V74 (GitHub runner, gcc 15.2.0, glibc 2.43) | all three checks pass; the open took 21 minutes |
+| 2026-11-30 | Intel Xeon Platinum 8573C (GitHub runner, gcc 15.2.0, glibc 2.43) | all three checks pass with `open.sh` as it is here; the open took 23 minutes (`records/intel-2026-11-30.txt`) |
 
 ## What this does not show
 
@@ -58,8 +59,8 @@ The hash to expect is not ours to choose: it is the SHA-256 of the first 10,000 
 - **It is slow.** About 0.4 s a token on x86-64. A megabyte has been written and opened between two
   Apple chips (129,849 bytes, about three hours each way); it has not been run on x86-64.
 - **One archive, one model.** The claim is checked for this file and this model, on the chips above.
-- **Intel is untested.** The x86-64 result is from an AMD chip. If you run it on Intel, the result is
-  new either way.
+- **Four chips, three vendors.** That is every machine it has been run on. A chip that fails it is a
+  finding; tell us.
 
 ## What you are trusting
 

@@ -1,0 +1,8 @@
+run 46471926937, commit 153862a, 2026-11-30; chip: AMD EPYC 9V45 96-Core Processor
+machine: Linux x86_64; cpu unnamed; python 3.14.4; numpy 2.4.2
+chunk 0: 1024 tokens, mark holds
+chunk 1: 1024 tokens, mark holds
+chunk 2: 941 tokens, mark holds
+ok   the archive opens on this machine: OPENED: 10000 bytes, sha256 321868b6f37a7bc0b1253c7fa04c3823de4a6f4a61f939cd514720d2aef38284; 1897 s
+ok   one logit one ulp up: FAIL: chunk 0: the decoded bytes are not the archive's (mark differs)
+PASS

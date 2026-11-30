@@ -33,6 +33,20 @@ the same lines land in the log.
 The hash to expect is not ours to choose: it is the SHA-256 of the first 10,000 bytes of
 [enwik8](https://mattmahoney.net/dc/textdata.html), which you can compute yourself.
 
+## Or with Python, on any machine
+
+The format has a second implementation, written from the spec in Python with numpy (`py/`). It needs
+nothing of ours beyond this repository: the model comes from Hugging Face.
+
+    python3 -m venv venv && venv/bin/pip install numpy
+    mkdir snap && for f in config.json tokenizer.json model.safetensors; do
+      curl -fL -o snap/$f https://huggingface.co/mlx-community/Qwen3-0.6B-4bit/resolve/73e3e38d981303bc594367cd910ea6eb48349da8/$f
+    done
+    venv/bin/python py/open.py snap
+
+It checks the checkpoint's hash, opens the archive and then plants one ulp, which must fail. About 15
+minutes on an Apple M4 and 32 on a GitHub x86-64 runner; it needs about 4.5 GB of memory.
+
 ## What the three checks are
 
 | | Check | What a failure would mean |
@@ -51,6 +65,8 @@ The hash to expect is not ours to choose: it is the SHA-256 of the first 10,000 
 | 2026-11-20 | Apple M1 | opens to the same SHA-256; writes the same 1,329 bytes |
 | 2026-11-20 | AMD EPYC 9V74 (GitHub runner, gcc 15.2.0, glibc 2.43) | all three checks pass; the open took 21 minutes |
 | 2026-11-30 | Intel Xeon Platinum 8573C (GitHub runner, gcc 15.2.0, glibc 2.43) | all three checks pass with `open.sh` as it is here; the open took 23 minutes (`records/intel-2026-11-30.txt`) |
+| 2026-11-30 | Apple M4, the Python reference (Python 3.11.14, numpy 2.4.2) | opens to the same SHA-256; the planted ulp fails at chunk 0 |
+| 2026-11-30 | AMD EPYC 9V45 96-Core Processor (GitHub runner), the Python reference (Python 3.14.4, numpy 2.4.2) | the same (`records/python-x86-2026-11-30.txt`) |
 
 ## What this does not show
 
@@ -67,7 +83,8 @@ The hash to expect is not ours to choose: it is the SHA-256 of the first 10,000 
 - **The model file.** `qwen3-0.6b.lb` is our conversion of
   [mlx-community/Qwen3-0.6B-4bit](https://huggingface.co/mlx-community/Qwen3-0.6B-4bit) (Apache-2.0,
   from [Qwen/Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B)). `open.sh` pins its SHA-256. The
-  converter is not in this repository.
+  converter is not in this repository. The Python path does not use this file: it reads the upstream
+  checkpoint.
 - **The assembly.** `asm/*.s` was emitted by the [Rail](https://github.com/Ledatic-Empire/rail)
   compiler from `src/*.rail` and the model engine. `asm/MANIFEST.txt` names the compiler commit, the
   engine commit and each file's hash. The engine's Rail source is not in this repository; its
@@ -81,7 +98,8 @@ The hash to expect is not ours to choose: it is the SHA-256 of the first 10,000 
     archive/enwik4.rz   the archive (1,329 bytes)
     asm/                the decoder, the planted decoder and the encoder as x86-64 assembly, with the
                         kernels and the shims that stand in for the macOS names
-    src/                the format (NUMERICS.md), its Python reference (railz.py), the Rail sources the
-                        assembly was emitted from, and the plant script
+    py/                 the Python reference: the model (qwen3_ref.py), the coder (railz.py) and open.py
+    src/                the format (NUMERICS.md), the Rail sources the assembly was emitted from, and
+                        the plant script
 
 The archive encodes text from Wikipedia (enwik8), which is under CC BY-SA.

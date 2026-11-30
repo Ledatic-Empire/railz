@@ -5,6 +5,7 @@ name: open the archive
 
 on:
   push:
+    paths: ['asm/**', 'archive/**', 'open.sh', 'SHA256SUMS', '.github/workflows/open.yml']
   workflow_dispatch:
 
 jobs:

@@ -16,11 +16,14 @@ chip, or the stream turns to noise and the chunk's mark fails. `src/NUMERICS.md`
 On x86-64 Linux with gcc, curl and OpenSSL 3:
 
     git clone https://github.com/Ledatic-Empire/railz && cd railz
-    ./open.sh
+    ./open.sh quick      # a 256-byte archive: about a minute and a half after the download
+    ./open.sh            # the 10,000-byte archive
 
 It fetches the model (335 MB) and the token table from this repository's release, checks their hashes,
-assembles the decoder and runs three checks. Expect about 55 minutes on a two-core machine: the model
-runs on one thread, at about 0.4 s a token. The last lines should read:
+assembles the decoder and runs three checks. The full archive takes 35 to 55 minutes on a two-core
+machine: the model runs on one thread, at about 0.4 s a token. `quick` runs the same three checks on
+`archive/quick.rz` (the first 256 bytes of the same file, 91 tokens, 185 bytes). The last lines of the
+full run should read:
 
     ok   the archive opens on this chip: OPENED: 10000 bytes, sha256 321868b6f37a7bc0b1253c7fa04c3823de4a6f4a61f939cd514720d2aef38284; ...
     ok   one logit one ulp up: FAIL: chunk 0: the decoded bytes are not the archive's (mark differs) (rc 1, no file)
@@ -33,7 +36,7 @@ the same lines land in the log.
 The hash to expect is not ours to choose: it is the SHA-256 of the first 10,000 bytes of
 [enwik8](https://mattmahoney.net/dc/textdata.html), which you can compute yourself.
 
-## Or with Python, on any machine
+## Or with Python
 
 The format has a second implementation, written from the spec in Python with numpy (`py/`). It needs
 nothing of ours beyond this repository: the model comes from Hugging Face.
@@ -42,10 +45,13 @@ nothing of ours beyond this repository: the model comes from Hugging Face.
     mkdir snap && for f in config.json tokenizer.json model.safetensors; do
       curl -fL -o snap/$f https://huggingface.co/mlx-community/Qwen3-0.6B-4bit/resolve/73e3e38d981303bc594367cd910ea6eb48349da8/$f
     done
-    venv/bin/python py/open.py snap
+    venv/bin/python py/open.py snap --quick     # the 256-byte archive
+    venv/bin/python py/open.py snap             # the 10,000-byte archive
 
-It checks the checkpoint's hash, opens the archive and then plants one ulp, which must fail. About 15
-minutes on an Apple M4 and 32 on a GitHub x86-64 runner; it needs about 4.5 GB of memory.
+It checks the checkpoint's hash, builds the token table and holds it to the hash in the archive's
+header, opens the archive and then plants one ulp, which must fail. Quick: 20 seconds on an Apple M4,
+42 on a GitHub x86-64 runner. Full: about 15 minutes and 32. It needs about 4.5 GB of memory. It has
+been run on macOS (Apple M4) and Linux (AMD EPYC), under Python 3.11 and 3.14.
 
 ## What the three checks are
 
@@ -67,6 +73,7 @@ minutes on an Apple M4 and 32 on a GitHub x86-64 runner; it needs about 4.5 GB o
 | 2026-11-30 | Intel Xeon Platinum 8573C (GitHub runner, gcc 15.2.0, glibc 2.43) | all three checks pass with `open.sh` as it is here; the open took 23 minutes (`records/intel-2026-11-30.txt`) |
 | 2026-11-30 | Apple M4, the Python reference (Python 3.11.14, numpy 2.4.2) | opens to the same SHA-256; the planted ulp fails at chunk 0 |
 | 2026-11-30 | AMD EPYC 9V45 96-Core Processor (GitHub runner), the Python reference (Python 3.14.4, numpy 2.4.2) | the same (`records/python-x86-2026-11-30.txt`) |
+| 2026-11-30 | The quick archive: assembly on Intel Xeon Platinum 8573C, Python on AMD EPYC 9V45 (GitHub runners) | all checks pass (`records/quick-x86-2026-11-30.txt`) |
 
 ## What this does not show
 

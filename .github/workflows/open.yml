@@ -1,0 +1,26 @@
+name: open the archive
+
+# Runs ./open.sh on a GitHub x86-64 runner. Fork the repository and run this workflow yourself:
+# the chip, the three checks and the last line land in the log and in the records artifact.
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Open the archive, plant one ulp, encode it back
+        run: ./open.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: records
+          path: |
+            out/records/
+            out/here.rz
+            out/bin/*.err
+          if-no-files-found: ignore

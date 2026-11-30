@@ -1,0 +1,90 @@
+-- compress/encode.rail: a file to a RAILZ001 archive (NUMERICS.md).
+--   rail_native run ../compress/encode.rail <model.lb> <table.tok> <file> <out.rz> <chunk tokens> [ids out]   (from lowbit/)
+-- Tokenizes with the table, checks the tokens rebuild the file, then codes each chunk with the model's rows.
+import "../compress/railz.rail"
+
+-- the tokens' bytes are the file's, in order
+rebuilt T buf n toks off =
+  if toks == [] then (if off == n then 1 else 0)
+  else
+    let t = head toks
+    let l = tok_len T t
+    if t < 0 || t >= alpha || off + l > n then 0
+    else if bytes_equal T buf off ((t_vocab_bytes T) + t_vocab_off T t) l == 0 then 0
+    else rebuilt T buf n (tail toks) (off + l)
+span_len T toks k acc = if k == 0 then acc else span_len T (tail toks) (k - 1) (acc + tok_len T (head toks))
+
+-- one chunk: the row in lg codes the head of toks; left tokens to go; returns the tokens after the chunk
+enc_chunk M S lg P md E ob toks left pos =
+  if left == 0 then toks
+  else
+    let mk = arena_mark 0
+    let t = head toks
+    let m = float_arr_get lg (lb_argmax lg vocab)
+    let total = z_fill lg m P 0 0
+    let k = z_key lg md
+    let _ = e_code E ob (z_start P k t total) ((arr_get P (t + 1)) - (arr_get P t)) total
+    let _ = if left > 1 then step M t pos S lg 0 else lg
+    let _ = arena_reset mk
+    enc_chunk M S lg P md E ob (tail toks) (left - 1) (pos + 1)
+
+enc_all M S lg P md E ob sc T buf toks left chunk j boff soff =
+  if left == 0 then soff
+  else
+    let n = if left < chunk then left else chunk
+    let _ = e_reset E soff
+    let _ = step M bos 0 S lg 0
+    let rest = enc_chunk M S lg P md E ob toks n 1
+    let fin = e_finish E ob
+    let _ = if fin - soff > 65535 then zfail "a chunk's stream passes 65535 bytes" else 0
+    let blen = span_len T toks n 0
+    -- hashed from a copy: a foreign pointer at an odd address reads as a tagged integer and is mangled
+    let _ = copy_n buf boff sc 0 blen
+    let _ = CC_SHA256 sc blen md
+    let ix = zhead + 6 * j
+    let _ = byte_set ob ix ((fin - soff) % 256)
+    let _ = byte_set ob (ix + 1) ((fin - soff) / 256)
+    let _ = copy_n md 0 ob (ix + 2) 4
+    let _ = print (cat ["chunk ", show j, ": ", show n, " tokens, ", show blen, " bytes to ", show (fin - soff)])
+    enc_all M S lg P md E ob sc T buf rest (left - n) chunk (j + 1) (boff + blen) fin
+
+main =
+  if length args < 6 then (let _ = print "usage: encode.rail <model.lb> <table.tok> <file> <out.rz> <chunk tokens> [ids out]" in 1) else
+  let chunk = parse_int (at args 5)
+  let _ = if chunk < 1 || chunk > 8192 then zfail "chunk tokens: 1 to 8192" else 0
+  let tf = map_file (cat [at args 2, ""])
+  let T = at tf 0
+  let _ = if byte_at T 0 != 76 || byte_at T 5 != 49 || lb_bits_at T 8 != alpha || lb_bits_at T 24 != 0 then zfail "the table is not tools/tok_table.py's" else 0
+  let inp = read_bytes (cat [at args 3, ""])
+  let buf = at inp 0
+  let n = at inp 1
+  let toks = encode T buf n
+  let _ = if rebuilt T buf n toks 0 == 0 then zfail "the tokens do not rebuild the file; nothing is written" else 0
+  let nt = length toks
+  let _ = if length args > 6 then write_file (cat [at args 6, ""]) (cat [join "\n" (map (\x -> show x) toks), "\n"]) else 0
+  let nc = (nt + chunk - 1) / chunk
+  let model = load_model (cat [at args 1, ""]) (chunk + 1)
+  let ob = rc_alloc (zhead + 6 * nc + 6 * nt + 64)
+  let md = rc_alloc 32
+  let _ = unhex (chars "5241494c5a303031") ob 0
+  let _ = zput64 ob 8 1
+  let _ = zput64 ob 16 chunk
+  let _ = zput64 ob 24 bos
+  let _ = zput64 ob 32 nt
+  let _ = zput64 ob 40 n
+  let _ = zput64 ob 48 nc
+  let _ = unhex (chars (at model 3)) ob 56
+  let _ = CC_SHA256 T (at tf 1) md
+  let _ = copy_n md 0 ob 88 32
+  let _ = CC_SHA256 buf n md
+  let _ = copy_n md 0 ob 120 32
+  let t0 = clock_gettime_nsec_np 4
+  let fin = enc_all (at model 0) (at model 1) (at model 2) (arr_new (alpha + 1) 0) md (arr_new 6 0) ob (rc_alloc (n + 8)) T buf toks nt chunk 0 0 (zhead + 6 * nc)
+  let t1 = clock_gettime_nsec_np 4
+  let fd = creat (cat [at args 4, ""]) 420
+  let _ = if fd < 0 then zfail "cannot create the archive" else 0
+  let w = write fd ob fin
+  let _ = close fd
+  let _ = if w != fin then zfail "short write" else 0
+  let _ = print (cat [show n, " bytes, ", show nt, " tokens, chunk ", show chunk, ": archive ", show fin, " bytes; ", show ((t1 - t0) / 1000000), " ms"])
+  0

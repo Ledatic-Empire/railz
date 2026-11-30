@@ -1,0 +1,81 @@
+-- compress/decode.rail: a RAILZ001 archive back to its file (NUMERICS.md), or FAIL and no file.
+--   rail_native run ../compress/decode.rail <model.lb> <table.tok> <archive.rz> <out> [first chunk] [chunks]   (from lowbit/)
+-- Every chunk is held to its mark; the whole file to the header's length and SHA-256. With a first chunk
+-- and a count it opens that slice alone, held to its marks only (Z6).
+import "../compress/railz.rail"
+
+sum_lens ab j nc acc = if j >= nc then acc else sum_lens ab (j + 1) nc (acc + (byte_at ab (zhead + 6 * j)) + 256 * byte_at ab (zhead + 6 * j + 1))
+
+-- one chunk: the row in lg decodes token i of n; returns the offset after the chunk's bytes in out
+dec_chunk M S lg P md D ab s0 sn T out off i n =
+  if i >= n then off
+  else
+    let mk = arena_mark 0
+    let m = float_arr_get lg (lb_argmax lg vocab)
+    let total = z_fill lg m P 0 0
+    let k = z_key lg md
+    let t = z_token P k (d_target D total) total
+    let _ = d_take D ab s0 sn (z_start P k t total) ((arr_get P (t + 1)) - (arr_get P t))
+    let o2 = decode_id T t out off
+    let _ = if i + 1 < n then step M t (i + 1) S lg 0 else lg
+    let _ = arena_reset mk
+    dec_chunk M S lg P md D ab s0 sn T out o2 (i + 1) n
+
+dec_all M S lg P md D ab sc T out chunk nt j last s0 off =
+  if j >= last then off
+  else
+    let ix = zhead + 6 * j
+    let sn = (byte_at ab ix) + 256 * byte_at ab (ix + 1)
+    let n = if nt - j * chunk < chunk then nt - j * chunk else chunk
+    let _ = d_init D ab s0 sn
+    let _ = step M bos 0 S lg 0
+    let o2 = dec_chunk M S lg P md D ab s0 sn T out off 0 n
+    -- hashed from a copy: a foreign pointer at an odd address reads as a tagged integer and is mangled
+    let _ = copy_n out off sc 0 (o2 - off)
+    let _ = CC_SHA256 sc (o2 - off) md
+    let _ = if same_n md 0 ab (ix + 2) 4 == 0 then zfail (cat ["chunk ", show j, ": the decoded bytes are not the archive's (mark differs)"]) else 0
+    let _ = print (cat ["chunk ", show j, ": ", show n, " tokens, ", show (o2 - off), " bytes, mark holds"])
+    dec_all M S lg P md D ab sc T out chunk nt (j + 1) last (s0 + sn) o2
+
+main =
+  if length args < 5 then (let _ = print "usage: decode.rail <model.lb> <table.tok> <archive.rz> <out> [first chunk] [chunks]" in 1) else
+  let af = map_file (cat [at args 3, ""])
+  let ab = at af 0
+  let an = at af 1
+  let md = rc_alloc 32
+  let hx = rc_alloc 32
+  let _ = unhex (chars "5241494c5a303031") hx 0
+  let _ = if an < zhead || same_n ab 0 hx 0 8 == 0 then zfail "not a RAILZ001 archive" else 0
+  let chunk = get64 ab 16
+  let nt = get64 ab 32
+  let nb = get64 ab 40
+  let nc = get64 ab 48
+  let _ = if get64 ab 8 != 1 || get64 ab 24 != bos then zfail "numerics version or bos id is not this decoder's" else 0
+  let _ = if chunk < 1 || chunk > 8192 || nt < 0 || nt > 6 * an || nc != (nt + chunk - 1) / chunk || an < zhead + 6 * nc then zfail "header counts do not agree" else 0
+  let _ = if an != zhead + 6 * nc + sum_lens ab 0 nc 0 then zfail "the archive's length is not what its header says" else 0
+  let _ = if nb < 0 || nb > 256 * nt then zfail "header counts do not agree" else 0
+  let tf = map_file (cat [at args 2, ""])
+  let T = at tf 0
+  let _ = CC_SHA256 T (at tf 1) md
+  let _ = if same_n md 0 ab 88 32 == 0 then zfail "the table is not the archive's" else 0
+  let model = load_model (cat [at args 1, ""]) (chunk + 1)
+  let _ = unhex (chars (at model 3)) hx 0
+  let _ = if same_n hx 0 ab 56 32 == 0 then zfail (cat ["model ", at model 3, " is not the archive's"]) else 0
+  let first = if length args > 5 then parse_int (at args 5) else 0
+  let want = if length args > 6 then parse_int (at args 6) else nc
+  let last = if first + want > nc then nc else first + want
+  let _ = if first < 0 || first > nc then zfail "first chunk is outside the archive" else 0
+  let whole = if first == 0 && last == nc then 1 else 0
+  let out = rc_alloc (nb + 264)
+  let t0 = clock_gettime_nsec_np 4
+  let fin = dec_all (at model 0) (at model 1) (at model 2) (arr_new (alpha + 1) 0) md (arr_new 5 0) ab (rc_alloc (nb + 264)) T out chunk nt first last (zhead + 6 * nc + sum_lens ab 0 first 0) 0
+  let t1 = clock_gettime_nsec_np 4
+  let _ = CC_SHA256 out fin md
+  let _ = if whole == 1 && (fin != nb || same_n md 0 ab 120 32 == 0) then zfail "the decoded file's length or sha256 is not the archive's" else 0
+  let fd = creat (cat [at args 4, ""]) 420
+  let _ = if fd < 0 then zfail "cannot create the output" else 0
+  let w = write fd out fin
+  let _ = close fd
+  let _ = if w != fin then zfail "short write" else 0
+  let _ = print (cat [if whole == 1 then "OPENED: " else "SLICE (marks only): ", show fin, " bytes, sha256 ", sha256_hex_of out fin, "; ", show ((t1 - t0) / 1000000), " ms"])
+  0

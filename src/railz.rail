@@ -1,0 +1,154 @@
+-- compress/railz.rail: NUMERICS.md Z1 to Z5 in Rail; ref/railz.py is the reference it must match byte for byte.
+-- Imported by encode.rail and decode.rail. Run from lowbit/ (the model's imports and links are relative to it).
+import "l3/qwen3.rail"
+import "l8/tok.rail"
+
+alpha = 151643                       -- Z0: the alphabet, ids 0 .. alpha - 1
+bos = 151643                         -- Z4: fed at position 0 of every chunk
+zquarter = 536870912 * 536870912     -- 2^58
+zhalf = 2 * zquarter                 -- 2^59
+ztop1 = 4 * zquarter - 1             -- 2^60 - 1
+zhead = 152                          -- Z5: the fixed header's bytes
+
+zfail msg = let _ = print (cat ["FAIL: ", msg]) in exit 1
+
+-- a file mapped read-only: [base, bytes]
+map_file path =
+  let fd = open path 0
+  let _ = if fd < 0 then zfail (cat ["cannot open ", path]) else 0
+  let n = lseek fd 0 2
+  let base = mmap 0 n prot_read map_private fd 0
+  let _ = close fd
+  [base, n]
+
+-- ---- Z1: P[t] = sum of f below t, f = E + 1; returns T ----
+z_fill lg m P i acc =
+  if i >= alpha then acc
+  else
+    let a = acc + 1 + fx_exp (fx_quant ((float_arr_get lg i) -. m))
+    let _ = arr_set P (i + 1) a
+    z_fill lg m P (i + 1) a
+
+-- ---- Z2: the row key, the first 6 bytes of the row's SHA-256 as an integer, mod alpha ----
+z_key lg md =
+  let _ = CC_SHA256 (fa_ptr lg) (vocab * 8) md
+  ((((((byte_at md 0) * 256 + byte_at md 1) * 256 + byte_at md 2) * 256 + byte_at md 3) * 256 + byte_at md 4) * 256 + byte_at md 5) % alpha
+z_start P k t total = if t >= k then (arr_get P t) - (arr_get P k) else total - (arr_get P k) + (arr_get P t)
+-- the largest t in [lo, hi] with P[t] <= x
+z_find P x lo hi =
+  if lo >= hi then lo
+  else
+    let mid = (lo + hi + 1) / 2
+    if arr_get P mid <= x then z_find P x mid hi else z_find P x lo (mid - 1)
+
+-- ---- Z3, the encoder. E: 0 low, 1 high, 2 pending, 3 the byte being filled, 4 its bits, 5 the next offset in ob ----
+e_reset E off =
+  let _ = arr_set E 0 0
+  let _ = arr_set E 1 ztop1
+  let _ = arr_set E 2 0
+  let _ = arr_set E 3 0
+  let _ = arr_set E 4 0
+  arr_set E 5 off
+e_bit E ob b =
+  let cur = (arr_get E 3) * 2 + b
+  let nb = (arr_get E 4) + 1
+  if nb == 8 then
+    let _ = byte_set ob (arr_get E 5) cur
+    let _ = arr_set E 5 ((arr_get E 5) + 1)
+    let _ = arr_set E 3 0
+    arr_set E 4 0
+  else
+    let _ = arr_set E 3 cur
+    arr_set E 4 nb
+e_pend E ob b n = if n == 0 then 0 else let _ = e_bit E ob b in e_pend E ob b (n - 1)
+e_emit E ob b =
+  let _ = e_bit E ob b
+  let _ = e_pend E ob (1 - b) (arr_get E 2)
+  arr_set E 2 0
+e_code E ob c f total =
+  let low = arr_get E 0
+  let r = ((arr_get E 1) - low + 1) / total
+  let _ = arr_set E 1 (low + r * (c + f) - 1)
+  let _ = arr_set E 0 (low + r * c)
+  e_norm E ob
+e_norm E ob =
+  let low = arr_get E 0
+  let high = arr_get E 1
+  if high < zhalf then
+    let _ = e_emit E ob 0
+    e_shift E ob low high
+  else if low >= zhalf then
+    let _ = e_emit E ob 1
+    e_shift E ob (low - zhalf) (high - zhalf)
+  else if low >= zquarter && high < 3 * zquarter then
+    let _ = arr_set E 2 ((arr_get E 2) + 1)
+    e_shift E ob (low - zquarter) (high - zquarter)
+  else 0
+e_shift E ob low high =
+  let _ = arr_set E 0 (2 * low)
+  let _ = arr_set E 1 (2 * high + 1)
+  e_norm E ob
+-- ends the stream; returns the offset after its last byte
+e_finish E ob =
+  let _ = arr_set E 2 ((arr_get E 2) + 1)
+  let _ = e_emit E ob (if (arr_get E 0) < zquarter then 0 else 1)
+  e_pad E ob
+e_pad E ob = if (arr_get E 4) == 0 then arr_get E 5 else let _ = e_bit E ob 0 in e_pad E ob
+
+-- ---- Z3, the decoder. D: 0 low, 1 high, 2 value, 3 the next bit's index, 4 r. The stream is ab[s0, s0 + sn) ----
+d_bit D ab s0 sn =
+  let i = arr_get D 3
+  let _ = arr_set D 3 (i + 1)
+  if i / 8 >= sn then 0 else (shr (byte_at ab (s0 + i / 8)) (7 - i % 8)) % 2
+d_fill D ab s0 sn k =
+  if k == 0 then 0
+  else
+    let b = d_bit D ab s0 sn
+    let _ = arr_set D 2 (2 * (arr_get D 2) + b)
+    d_fill D ab s0 sn (k - 1)
+d_init D ab s0 sn =
+  let _ = arr_set D 0 0
+  let _ = arr_set D 1 ztop1
+  let _ = arr_set D 2 0
+  let _ = arr_set D 3 0
+  d_fill D ab s0 sn 60
+d_target D total =
+  let r = ((arr_get D 1) - (arr_get D 0) + 1) / total
+  let _ = arr_set D 4 r
+  let x = ((arr_get D 2) - (arr_get D 0)) / r
+  if x >= total then total - 1 else x
+d_take D ab s0 sn c f =
+  let low = arr_get D 0
+  let r = arr_get D 4
+  let _ = arr_set D 1 (low + r * (c + f) - 1)
+  let _ = arr_set D 0 (low + r * c)
+  d_norm D ab s0 sn
+d_norm D ab s0 sn =
+  let low = arr_get D 0
+  let high = arr_get D 1
+  if high < zhalf then d_shift D ab s0 sn low high (arr_get D 2)
+  else if low >= zhalf then d_shift D ab s0 sn (low - zhalf) (high - zhalf) ((arr_get D 2) - zhalf)
+  else if low >= zquarter && high < 3 * zquarter then d_shift D ab s0 sn (low - zquarter) (high - zquarter) ((arr_get D 2) - zquarter)
+  else 0
+d_shift D ab s0 sn low high value =
+  let b = d_bit D ab s0 sn
+  let _ = arr_set D 0 (2 * low)
+  let _ = arr_set D 1 (2 * high + 1)
+  let _ = arr_set D 2 (2 * value + b)
+  d_norm D ab s0 sn
+
+-- ---- bytes ----
+zput64 b off v = zput64_go b off v 0
+zput64_go b off v i = if i >= 8 then 0 else let _ = byte_set b (off + i) (v % 256) in zput64_go b off (v / 256) (i + 1)
+get64 b off = get64_go b off 7 0
+get64_go b off i acc = if i < 0 then acc else get64_go b off (i - 1) (acc * 256 + byte_at b (off + i))
+copy_n src so dst d n = if n == 0 then 0 else let _ = byte_set dst d (byte_at src so) in copy_n src (so + 1) dst (d + 1) (n - 1)
+hexv c = if c >= 97 then c - 87 else c - 48
+unhex cs b off = if cs == [] then 0 else let _ = byte_set b off (16 * hexv (char_to_int (head cs)) + hexv (char_to_int (head (tail cs)))) in unhex (tail (tail cs)) b (off + 1)
+tok_len T t = (t_vocab_off T (t + 1)) - (t_vocab_off T t)
+same_n a ao b bo n = if n == 0 then 1 else if byte_at a ao != byte_at b bo then 0 else same_n a (ao + 1) b (bo + 1) (n - 1)
+-- Z2 inverted: the token whose span holds x
+z_token P k x total =
+  let pk = arr_get P k
+  let y = if x < total - pk then x + pk else x - (total - pk)
+  z_find P y 0 (alpha - 1)

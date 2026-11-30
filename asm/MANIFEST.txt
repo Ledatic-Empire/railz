@@ -1,0 +1,7 @@
+compiler 6e0e888 seed sha256 faf45332988dcb91
+engine lowbit sources of aacc016
+emitted 2026-11-20 22:43Z by compress/x86/emit.sh
+decode.s 35695 lines sha256 c60e34a993d1db90
+encode.s 35290 lines sha256 2f9e1da4dcaeab8e
+dec_ulp.s 35920 lines sha256 b6aa76deb6456ee8
+sources 72acdfe12453eb150d696ea81f373970a0da011857bc5c61541023ef9f728e30

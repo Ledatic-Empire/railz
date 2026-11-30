@@ -1,0 +1,240 @@
+-- l8/tok.rail: Qwen3.5's tokenizer in Rail (lowbit L8). The table is l8/convert_tok.py's flat file
+-- (the vocab's bytes, the merges by rank, the 33 added tokens, Unicode's L, M, N and White_Space ranges).
+-- Text in, token ids out, equal to Hugging Face tokenizers' on the gate's held-out texts (l8/gate_tok.sh).
+--
+-- The pretokenizer is the model's regex, one alternative at a time in the regex's order (leftmost-first,
+-- as oniguruma reads it), written as a matcher over code points:
+--   A  (?i:'s|'t|'re|'ve|'m|'ll|'d)
+--   B  [^\r\n\p{L}\p{N}]?[\p{L}\p{M}]+
+--   C  \p{N}
+--   D   ?[^\s\p{L}\p{M}\p{N}]+[\r\n]*
+--   E  \s*[\r\n]+          (ends after the last CR or LF of the whitespace run)
+--   F  \s+(?!\S)           (the run but its last char when a non-space follows; all of it at the end)
+--   G  \s+
+-- Then byte-level BPE on each pretoken's UTF-8 bytes: the pair with the lowest rank is merged, its
+-- leftmost occurrence first, until no adjacent pair is a merge. Added tokens are cut out of the text
+-- before any of this, longest first. NFC: the texts are checked NFC by the gate (Python), not here.
+import "stdlib/mmap.rail"
+link "l3/helpers.s"
+
+foreign open path flags -> int
+foreign lseek fd off whence -> int
+foreign close fd -> int
+foreign pread fd buf n off -> int
+foreign rc_alloc n -> ptr
+foreign lb_bits_at p off -> int
+
+at xs i = if i == 0 then head xs else at (tail xs) (i - 1)
+
+-- ---- the table ----
+-- header: magic 0..8; n_vocab 8, n_merges 16, n_special 24, nL 32, nM 40, nN 48, nWS 56;
+-- then (offset, length) pairs from 64: byte_ids 64, merges 80, vocab_offsets 96, vocab_bytes 112,
+-- specials 128, ranges_L 144, ranges_M 160, ranges_N 176, ranges_WS 192
+tok_open path =
+  let fd = open path 0
+  let _ = if fd < 0 then (let _ = print (cat ["FAIL: cannot open ", path]) in exit 1) else 0
+  let fsz = lseek fd 0 2
+  let base = mmap 0 fsz prot_read map_private fd 0
+  let _ = if byte_at base 0 != 76 || byte_at base 5 != 49 then (let _ = print "FAIL: not a LBTOK1 table" in exit 1) else 0
+  base
+t_n_merges T = lb_bits_at T 16
+t_n_special T = lb_bits_at T 24
+t_byte_id T b = lb_bits_at T ((lb_bits_at T 64) + 8 * b)
+t_merges T = lb_bits_at T 80
+t_specials T = lb_bits_at T 128
+t_vocab_off T i = lb_bits_at T ((lb_bits_at T 96) + 8 * i)
+t_vocab_bytes T = lb_bits_at T 112
+
+-- is cp in one of the n (lo, hi) pairs at off? binary search
+in_ranges T off n cp = in_ranges_go T off 0 (n - 1) cp
+in_ranges_go T off lo hi cp =
+  if lo > hi then 0
+  else
+    let mid = (lo + hi) / 2
+    let a = lb_bits_at T (off + 16 * mid)
+    let b = lb_bits_at T (off + 16 * mid + 8)
+    if cp < a then in_ranges_go T off lo (mid - 1) cp
+    else if cp > b then in_ranges_go T off (mid + 1) hi cp
+    else 1
+is_L T cp = in_ranges T (lb_bits_at T 144) (lb_bits_at T 32) cp
+is_M T cp = in_ranges T (lb_bits_at T 160) (lb_bits_at T 40) cp
+is_N T cp = in_ranges T (lb_bits_at T 176) (lb_bits_at T 48) cp
+is_WS T cp = in_ranges T (lb_bits_at T 192) (lb_bits_at T 56) cp
+is_CRLF cp = if cp == 13 || cp == 10 then 1 else 0
+
+-- ---- UTF-8: the code point at byte i of buf (n bytes) and its length; a stray byte is itself, length 1 ----
+cp_len b = if b < 128 then 1 else if b >= 240 then 4 else if b >= 224 then 3 else if b >= 192 then 2 else 1
+cp_at buf i n =
+  let b = byte_at buf i
+  let l = cp_len b
+  if l == 1 || i + l > n then b
+  else if l == 2 then (b - 192) * 64 + (byte_at buf (i + 1) - 128)
+  else if l == 3 then ((b - 224) * 64 + (byte_at buf (i + 1) - 128)) * 64 + (byte_at buf (i + 2) - 128)
+  else (((b - 240) * 64 + (byte_at buf (i + 1) - 128)) * 64 + (byte_at buf (i + 2) - 128)) * 64 + (byte_at buf (i + 3) - 128)
+len_at buf i n = let l = cp_len (byte_at buf i) in if i + l > n then 1 else l
+
+-- ---- the pretokenizer: the end of the pretoken that starts at i (i < e), by the alternatives in order ----
+pre_end T buf i e =
+  let a = alt_a buf i e
+  if a > 0 then a
+  else
+    let b = alt_b T buf i e
+    if b > 0 then b
+    else
+      let c = cp_at buf i e
+      if is_N T c == 1 then i + len_at buf i e
+      else
+        let d = alt_d T buf i e
+        if d > 0 then d
+        else
+          let w = ws_run T buf i e
+          let lc = last_crlf buf i w
+          if w == i then i + len_at buf i e
+          else if lc > 0 then lc
+          else if w == e then w
+          else if w - i >= 2 then w - 1
+          else w
+
+-- A: an apostrophe then s, t, re, ve, m, ll, d in either case ('ſ' U+017F folds to s)
+alt_a buf i e =
+  if byte_at buf i != 39 || i + 1 >= e then 0
+  else
+    let c1 = cp_at buf (i + 1) e
+    let l1 = len_at buf (i + 1) e
+    let c2 = if i + 1 + l1 < e then cp_at buf (i + 1 + l1) e else 0 - 1
+    if c1 == 115 || c1 == 83 || c1 == 383 || c1 == 116 || c1 == 84 || c1 == 109 || c1 == 77 || c1 == 100 || c1 == 68 then i + 1 + l1
+    else if (c1 == 114 || c1 == 82) && (c2 == 101 || c2 == 69) then i + 2 + l1
+    else if (c1 == 118 || c1 == 86) && (c2 == 101 || c2 == 69) then i + 2 + l1
+    else if (c1 == 108 || c1 == 76) && (c2 == 108 || c2 == 76) then i + 2 + l1
+    else 0
+
+-- B: an optional char that is none of CR, LF, letter, number, then letters and marks
+alt_b T buf i e =
+  let c = cp_at buf i e
+  let l = len_at buf i e
+  let lm = if is_L T c == 1 then 1 else is_M T c
+  let pre = if is_L T c == 1 || is_N T c == 1 || is_CRLF c == 1 then 0 else 1
+  let after = if pre == 1 && i + l < e then lm_run T buf (i + l) e else i + l
+  if pre == 1 && after > i + l then after
+  else if lm == 1 then lm_run T buf i e
+  else 0
+lm_run T buf i e =
+  if i >= e then i
+  else
+    let c = cp_at buf i e
+    if is_L T c == 1 || is_M T c == 1 then lm_run T buf (i + len_at buf i e) e else i
+
+-- D: an optional space, then chars that are none of whitespace, letter, mark, number, then CRs and LFs
+alt_d T buf i e =
+  let c = cp_at buf i e
+  let o = other_run T buf i e
+  if c == 32 && i + 1 < e then
+    let o2 = other_run T buf (i + 1) e
+    if o2 > i + 1 then crlf_run buf o2 e else (if o > i then crlf_run buf o e else 0)
+  else if o > i then crlf_run buf o e
+  else 0
+is_other T c = if is_WS T c == 1 || is_L T c == 1 || is_M T c == 1 || is_N T c == 1 then 0 else 1
+other_run T buf i e =
+  if i >= e then i
+  else if is_other T (cp_at buf i e) == 1 then other_run T buf (i + len_at buf i e) e else i
+crlf_run buf i e = if i < e && is_CRLF (byte_at buf i) == 1 then crlf_run buf (i + 1) e else i
+
+-- whitespace: the end of the run from i; the end of the last CR/LF run inside [i, w), or 0 when none
+ws_run T buf i e =
+  if i >= e then i
+  else if is_WS T (cp_at buf i e) == 1 then ws_run T buf (i + len_at buf i e) e else i
+last_crlf buf i w = last_crlf_go buf i w 0
+last_crlf_go buf i w best =
+  if i >= w then best
+  else if is_CRLF (byte_at buf i) == 1 then last_crlf_go buf (i + 1) w (i + 1)
+  else last_crlf_go buf (i + 1) w best
+
+-- ---- byte-level BPE on buf[i, e) ----
+-- the merge (rank * 2^20 + id) for the pair (a, b), or -1
+merge_of T a b = merge_go T (t_merges T) 0 ((t_n_merges T) - 1) (a * 1048576 + b)
+merge_go T off lo hi key =
+  if lo > hi then 0 - 1
+  else
+    let mid = (lo + hi) / 2
+    let k = lb_bits_at T (off + 16 * mid)
+    if key < k then merge_go T off lo (mid - 1) key
+    else if key > k then merge_go T off (mid + 1) hi key
+    else lb_bits_at T (off + 16 * mid + 8)
+
+-- ids: an int array of n entries; returns the count after merging
+bpe T ids n =
+  if n < 2 then n
+  else
+    let best = best_pair T ids n 0 (0 - 1) (0 - 1)
+    if best < 0 then n
+    else
+      let m = merge_of T (arr_get ids best) (arr_get ids (best + 1))
+      let _ = arr_set ids best (m % 1048576)
+      let _ = shift_left ids (best + 1) n
+      bpe T ids (n - 1)
+-- the leftmost position of the lowest-ranked adjacent pair, or -1
+best_pair T ids n i pos rank =
+  if i + 1 >= n then pos
+  else
+    let m = merge_of T (arr_get ids i) (arr_get ids (i + 1))
+    if m >= 0 && (rank < 0 || m / 1048576 < rank) then best_pair T ids n (i + 1) i (m / 1048576)
+    else best_pair T ids n (i + 1) pos rank
+shift_left ids i n = if i + 1 >= n then 0 else let _ = arr_set ids i (arr_get ids (i + 1)) in shift_left ids (i + 1) n
+
+-- the ids of the pretoken buf[i, e), appended in reverse to acc
+encode_pre T buf i e acc =
+  let n = e - i
+  let ids = arr_new n 0
+  let _ = fill_bytes T buf i ids 0 n
+  let k = bpe T ids n
+  push_ids ids 0 k acc
+fill_bytes T buf i ids j n = if j >= n then 0 else let _ = arr_set ids j (t_byte_id T (byte_at buf (i + j))) in fill_bytes T buf i ids (j + 1) n
+push_ids ids j k acc = if j >= k then acc else push_ids ids (j + 1) k (cons (arr_get ids j) acc)
+
+-- every pretoken of buf[i, e), ids appended in reverse to acc
+encode_seg T buf i e acc =
+  if i >= e then acc
+  else
+    let p = pre_end T buf i e
+    let p1 = if p <= i then i + 1 else p
+    encode_seg T buf p1 e (encode_pre T buf i p1 acc)
+
+-- ---- added tokens: cut out of the text first, longest first; the id and length of the one at i, or [] ----
+special_at T buf i e = special_go T buf i e (t_specials T) 0 (t_n_special T)
+special_go T buf i e off k n =
+  if k >= n then []
+  else
+    let id = lb_bits_at T off
+    let len = lb_bits_at T (off + 8)
+    let next = off + 16 + ((len + 7) / 8) * 8
+    if i + len <= e && bytes_equal T buf i (off + 16) len == 1 then [id, len]
+    else special_go T buf i e next (k + 1) n
+bytes_equal T buf i off len = if len == 0 then 1 else if byte_at buf i != byte_at T off then 0 else bytes_equal T buf (i + 1) (off + 1) (len - 1)
+
+-- the whole text buf[0, n): ids in order
+encode T buf n = reverse_ids (encode_text T buf 0 0 n []) []
+encode_text T buf seg i n acc =
+  if i >= n then encode_seg T buf seg n acc
+  else
+    let s = special_at T buf i n
+    if s == [] then encode_text T buf seg (i + 1) n acc
+    else encode_text T buf (i + (at s 1)) (i + (at s 1)) n (cons (at s 0) (encode_seg T buf seg i acc))
+reverse_ids xs acc = if xs == [] then acc else reverse_ids (tail xs) (cons (head xs) acc)
+
+-- decode: the bytes of id appended to a buffer at off; returns the new off
+decode_id T id buf off =
+  let a = t_vocab_off T id
+  let b = t_vocab_off T (id + 1)
+  copy_bytes T ((t_vocab_bytes T) + a) buf off (b - a)
+copy_bytes T src buf off n = if n == 0 then off else let _ = byte_set buf off (byte_at T src) in copy_bytes T (src + 1) buf (off + 1) (n - 1)
+
+-- a file's bytes: [buf, n]
+read_bytes path =
+  let fd = open path 0
+  let _ = if fd < 0 then (let _ = print (cat ["FAIL: cannot open ", path]) in exit 1) else 0
+  let n = lseek fd 0 2
+  let buf = rc_alloc (n + 8)
+  let got = pread fd buf n 0
+  let _ = if got != n then (let _ = print "FAIL: short read" in exit 1) else 0
+  let _ = close fd
+  [buf, n]

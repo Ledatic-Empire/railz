@@ -3,7 +3,8 @@
 lowbit's LBTOK1 layout (../lowbit/l8/convert_tok.py, read by ../lowbit/l8/tok.rail), with two changes:
 no added tokens (so every id the tokenizer can emit is in the alphabet and a file holding the text
 "<|endoftext|>" is ordinary text), and no mark ranges (this model's pretokenizer regex has no \\p{M};
-with the M set empty, tok.rail's matcher is that regex).
+with the M set empty, tok.rail's matcher is that regex). The letter and number ranges are Unicode
+14.0.0's, read from unicode14.txt, so the table is the same bytes under any Python.
     python3.11 -I tools/tok_table.py <snapshot dir> <out.tok>
 """
 import hashlib
@@ -14,6 +15,7 @@ import unicodedata
 from pathlib import Path
 
 MAGIC = b"LBTOK1\0\0"
+UNICODE = "14.0.0"  # the version unicode14.txt holds
 
 
 def bytes_to_unicode():
@@ -40,6 +42,22 @@ def ranges(pred):
     if start is not None:
         out.append((start, 0x10FFFF))
     return out
+
+
+def frozen_ranges():
+    """The letter and number ranges of Unicode 14.0.0, from the file beside this one (NUMERICS Z0)."""
+    got, want, cur = {}, {}, None
+    for line in (Path(__file__).parent / "unicode14.txt").read_text().splitlines():
+        if line.startswith("#"):
+            continue
+        if line.startswith("["):
+            cur = got.setdefault(line[1], [])
+            want[line[1]] = int(line.split()[1])
+            continue
+        lo, hi = (int(x, 16) for x in line.split())
+        cur.append((lo, hi))
+    assert set(got) == {"L", "N"} and all(len(got[k]) == want[k] for k in got)
+    return got["L"], got["N"]
 
 
 def pad64(b):
@@ -77,9 +95,11 @@ def main():
         rows.append((ia * 2 ** 20 + ib, rank * 2 ** 20 + iab))
     rows.sort()
     assert len({k for k, _ in rows}) == len(rows), "a pair merges twice"
-    cat = unicodedata.category
-    r_L = ranges(lambda cp: cat(chr(cp))[0] == "L")
-    r_N = ranges(lambda cp: cat(chr(cp))[0] == "N")
+    r_L, r_N = frozen_ranges()
+    if unicodedata.unidata_version == UNICODE:  # this Python can check the frozen file, so it does
+        cat = unicodedata.category
+        assert r_L == ranges(lambda cp: cat(chr(cp))[0] == "L") and r_N == ranges(lambda cp: cat(chr(cp))[0] == "N"), \
+            f"unicode14.txt is not Unicode {UNICODE}'s letters and numbers"
     ws = set(range(0x09, 0x0E)) | {0x20, 0x85, 0xA0, 0x1680} | set(range(0x2000, 0x200B)) | {0x2028, 0x2029, 0x202F, 0x205F, 0x3000}
     r_WS = ranges(lambda cp: cp in ws)
     sec = {"byte_ids": struct.pack("<256Q", *byte_ids), "merges": b"".join(struct.pack("<QQ", k, v) for k, v in rows)}
@@ -103,7 +123,7 @@ def main():
     data = header + b"".join(pad64(sec[n]) for n in order)
     out.write_bytes(data)
     assert load(out) == tok_bytes
-    print(f"{out}: unicode {unicodedata.unidata_version}; vocab {n_vocab}, merges {len(rows)}, no added tokens, no mark ranges; "
+    print(f"{out}: unicode {UNICODE} (frozen; this Python has {unicodedata.unidata_version}); vocab {n_vocab}, merges {len(rows)}, no added tokens, no mark ranges; "
           f"{len(data)} bytes, sha256 {hashlib.sha256(data).hexdigest()}")
 
 

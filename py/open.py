@@ -1,20 +1,22 @@
 #!/usr/bin/env python3
-"""open.py: open archive/enwik4.rz with the Python reference, on any machine with Python and numpy.
+"""open.py: open an archive with the Python reference, on any machine with Python and numpy.
 
-    python3 py/open.py <snapshot dir>
+    python3 py/open.py <snapshot dir> --quick     archive/quick.rz, 256 bytes: under a minute
+    python3 py/open.py <snapshot dir>             archive/enwik4.rz, 10,000 bytes: 15 to 35 minutes
 
 <snapshot dir> holds config.json, tokenizer.json and model.safetensors of
 mlx-community/Qwen3-0.6B-4bit at revision 73e3e38d981303bc594367cd910ea6eb48349da8, fetched from
 Hugging Face. Nothing of ours is needed beyond this directory and the archive.
 
 Two checks, exit 0 and a last line PASS only when both hold:
-  1. the archive opens to the 10,000 bytes whose SHA-256 is WANT (enwik8's first 10,000 bytes)
+  1. the archive opens to the bytes whose SHA-256 is pinned below (enwik8's first 10,000, or 256)
   2. with one logit raised one unit in the last place at one step, it must not open
 """
 import hashlib
-import json
 import platform
+import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -24,17 +26,14 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import railz  # noqa: E402
 from qwen3_ref import Qwen3  # noqa: E402
-from tok_table import bytes_to_unicode  # noqa: E402
+from tok_table import load  # noqa: E402
 
-WANT = "321868b6f37a7bc0b1253c7fa04c3823de4a6f4a61f939cd514720d2aef38284"
-ARCH = "becc8747478da3628a8db67524cf0ff5768b9d3cffd115c7fa3efa6fee02c7a1"
+ARCHIVES = {  # name: (sha256 of the bytes it must open to, sha256 of the archive)
+    "enwik4": ("321868b6f37a7bc0b1253c7fa04c3823de4a6f4a61f939cd514720d2aef38284", "becc8747478da3628a8db67524cf0ff5768b9d3cffd115c7fa3efa6fee02c7a1"),
+    "quick": ("c01d16caf761b685b54ccab240e835d1e5186037b5677237df3a6f6fb0927130", "c735f7be1fd9b9659fecd5a40df174bbeac397fd4525fe3064f87e67704beb9f"),
+}
 WEIGHTS = "392e8d466d56100ada00eb82031fb854297fc9e389b7d303eba3af114e87bce2"   # model.safetensors
-VOCAB_SHA256 = "33bc5cb3ea15d95094254600052ea2af5a2b1f2329fe534700587ac0e40a8b2d"   # every token's bytes, length-prefixed, in id order
-# The archive's header also names the encoder's token table by hash. That table holds, beside the token
-# strings, the letter and number ranges of Unicode 14.0.0 for the encoder's splitter, so rebuilding it
-# gives other bytes under a Python with another Unicode version. A decoder needs only the token
-# strings, read here from tokenizer.json and held to VOCAB_SHA256; the table's hash is passed through.
-TABLE = "278e0fdb735241ca03ccedaac9c81520abcd9c5a86d750ebb0adfd6ae3707d35"
+TABLE = "278e0fdb735241ca03ccedaac9c81520abcd9c5a86d750ebb0adfd6ae3707d35"     # the token table, built here (Unicode 14.0.0 ranges from py/unicode14.txt)
 # The archive's header names the model by the hash of the Rail engine's converted file, which this
 # program never reads. It is passed through so the header check holds; the weights this program does
 # read are held to WEIGHTS above, and every chunk to its mark.
@@ -49,16 +48,6 @@ def sha(path):
     return h.hexdigest()
 
 
-def token_bytes(snap):
-    """id -> bytes for the 151,643 tokens that are byte strings (NUMERICS Z0), from tokenizer.json."""
-    vocab = json.loads((Path(snap) / "tokenizer.json").read_text(encoding="utf-8"))["model"]["vocab"]
-    u2b = {u: b for b, u in bytes_to_unicode().items()}
-    out = [None] * (max(vocab.values()) + 1)
-    for text, i in vocab.items():
-        out[i] = bytes(u2b[c] for c in text)
-    return out
-
-
 class Model:
     def __init__(self, snap):
         self.m = Qwen3(snap, "blk8")
@@ -71,25 +60,34 @@ class Model:
 
 
 def main():
-    if len(sys.argv) != 2:
+    a = sys.argv[1:]
+    name = "enwik4"
+    if "--quick" in a:
+        a.remove("--quick")
+        name = "quick"
+    if len(a) != 1:
         print(__doc__)
         return 2
-    snap = sys.argv[1]
+    snap = a[0]
+    WANT, ARCH = ARCHIVES[name]
     print(f"machine: {platform.system()} {platform.machine()}; {platform.processor() or 'cpu unnamed'}; "
           f"python {platform.python_version()}; numpy {np.__version__}", flush=True)
     if sha(Path(snap) / "model.safetensors") != WEIGHTS:
         print("FAIL: model.safetensors is not the pinned checkpoint")
         return 1
-    blob = (HERE.parent / "archive" / "enwik4.rz").read_bytes()
+    print(f"archive: archive/{name}.rz", flush=True)
+    blob = (HERE.parent / "archive" / f"{name}.rz").read_bytes()
     if hashlib.sha256(blob).hexdigest() != ARCH:
-        print("FAIL: archive/enwik4.rz is not the published archive")
+        print(f"FAIL: archive/{name}.rz is not the published archive")
         return 1
-    tb = token_bytes(snap)
-    got = hashlib.sha256(b"".join(len(x).to_bytes(4, "little") + x for x in tb)).hexdigest()
-    if got != VOCAB_SHA256:
-        print(f"FAIL: the checkpoint's token strings hash to {got}, not the pinned ones")
-        return 1
-    vsha = TABLE
+    with tempfile.TemporaryDirectory() as d:
+        tok = Path(d) / "table.tok"
+        subprocess.run([sys.executable, "-I", str(HERE / "tok_table.py"), snap, str(tok)], check=True, stdout=subprocess.DEVNULL)
+        vsha = sha(tok)
+        if vsha != TABLE:
+            print(f"FAIL: the token table built here is {vsha}, not the archive's")
+            return 1
+        tb = load(str(tok))
     model = Model(snap)
     bad = 0
 

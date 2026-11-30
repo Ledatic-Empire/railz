@@ -45,7 +45,10 @@ float64 logits `step` leaves, the same bits on every machine that passes lowbit'
   the input; per chunk a 16-bit stream length and a mark, the first 4 bytes of SHA-256 of the chunk's
   bytes; the streams. 152 bytes plus 6 a chunk. The table is `tools/tok_table.py`'s (lowbit's LBTOK1
   layout with no added tokens and no mark ranges); the encoder tokenizes with it and the decoder reads
-  each token's bytes from it.
+  each token's bytes from it. Its letter and number ranges are Unicode 14.0.0's, held as data in
+  `tools/unicode14.txt`, so the table is the same bytes under any Python (`tools/check_table.sh`
+  builds it under three and plants a wrong range); before 2026-11-30 they came from the building
+  Python and the hash held only under Unicode 14.
 - **[Z6] Opening** fails, with nothing written, when: the magic, version or counts are wrong; the model's
   or the table's SHA-256 is not the header's; the length is not the header's sum; a chunk's decoded bytes do not carry its
   mark (the decoder stops there and names the chunk: this is what a wrong row ends in); or the whole

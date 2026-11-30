@@ -2,18 +2,26 @@
 # open.sh: open an archive written on an Apple M4, on your x86-64 Linux machine.
 #
 #   ./open.sh                         fetch the model and the token table, then run the three checks
+#   ./open.sh quick                   the same three checks on a 256-byte archive: about two minutes
 #   MODEL=a.lb TABLE=a.tok ./open.sh  use files you already have (their hashes are still checked)
 #
-# The claim: the archive in archive/enwik4.rz opens here to the same SHA-256 it has on the machine
+# The claim: the archive in archive/enwik4.rz (or quick.rz) opens here to the same SHA-256 it has on the machine
 # that wrote it, and stops opening when one bit of the decoder's arithmetic changes.
-#   1. the decoder opens the archive to the 10,000 bytes whose SHA-256 is WANT
+#   1. the decoder opens the archive to the 10,000 (or 256) bytes whose SHA-256 is WANT
 #   2. the same decoder with one logit raised one unit in the last place, once a chunk, must exit 1
 #      naming chunk 0 and write no file
 #   3. this machine's own encode of those bytes is the archive, byte for byte
 # Exit 0 and a last line PASS only when all three hold. Records land in out/records.
 set -u -o pipefail
-WANT=321868b6f37a7bc0b1253c7fa04c3823de4a6f4a61f939cd514720d2aef38284    # sha256 of enwik8's first 10,000 bytes
-ARCH=becc8747478da3628a8db67524cf0ff5768b9d3cffd115c7fa3efa6fee02c7a1    # sha256 of archive/enwik4.rz
+case ${1:-full} in
+  full)  NAME=enwik4
+         WANT=321868b6f37a7bc0b1253c7fa04c3823de4a6f4a61f939cd514720d2aef38284    # sha256 of enwik8's first 10,000 bytes
+         ARCH=becc8747478da3628a8db67524cf0ff5768b9d3cffd115c7fa3efa6fee02c7a1;;  # sha256 of archive/enwik4.rz
+  quick) NAME=quick
+         WANT=c01d16caf761b685b54ccab240e835d1e5186037b5677237df3a6f6fb0927130    # sha256 of enwik8's first 256 bytes
+         ARCH=c735f7be1fd9b9659fecd5a40df174bbeac397fd4525fe3064f87e67704beb9f;;  # sha256 of archive/quick.rz
+  *) echo "usage: ./open.sh [quick]"; exit 2;;
+esac
 LB_SHA=565e21a553419f4b587433809a49df9911d21a13a00788f0c989d97e4ae5e2be  # the model, 335,406,784 bytes
 TOK_SHA=278e0fdb735241ca03ccedaac9c81520abcd9c5a86d750ebb0adfd6ae3707d35 # the token table, 4,626,432 bytes
 REPO=${RAILZ_REPO:-Ledatic-Empire/railz}; TAG=${RAILZ_TAG:-v1}
@@ -46,7 +54,8 @@ fail=0
 build() { gcc -no-pie -o "$OUT/bin/$1" asm/$1.s asm/kernels.s asm/shims.s -lc -lm -lpthread -l:libcrypto.so.3 2> "$OUT/bin/$1.err" || { echo "FAIL: build $1"; tail -5 "$OUT/bin/$1.err"; exit 1; }; }
 say "chip: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | xargs); $(nproc) cpus; $(gcc --version | head -1); glibc $(getconf GNU_LIBC_VERSION)"
 say "$(grep -m1 '^compiler' asm/MANIFEST.txt); $(grep -m1 '^engine' asm/MANIFEST.txt)"
-[ "$(sha256sum archive/enwik4.rz | cut -c1-64)" = $ARCH ] || { say "FAIL: archive/enwik4.rz is not the published archive"; exit 1; }
+say "archive: archive/$NAME.rz"
+[ "$(sha256sum archive/$NAME.rz | cut -c1-64)" = $ARCH ] || { say "FAIL: archive/$NAME.rz is not the published archive"; exit 1; }
 build decode; build dec_ulp; build encode
 go() {  # <record name> <args...>; sets RC; one thread, an hour's limit
   local name=$1; shift
@@ -54,22 +63,22 @@ go() {  # <record name> <args...>; sets RC; one thread, an hour's limit
 }
 
 # 1. the archive opens here
-echo "opening (about 20 minutes on a two-core machine)"
-go decode "$LB" "$TOK" "$HERE/archive/enwik4.rz" "$OUT/enwik4.out"
-got=$( [ -f "$OUT/enwik4.out" ] && sha256sum "$OUT/enwik4.out" | cut -c1-64)
+[ $NAME = quick ] && echo "opening (under a minute)" || echo "opening (about 20 minutes on a two-core machine)"
+go decode "$LB" "$TOK" "$HERE/archive/$NAME.rz" "$OUT/$NAME.out"
+got=$( [ -f "$OUT/$NAME.out" ] && sha256sum "$OUT/$NAME.out" | cut -c1-64)
 if [ $RC = 0 ] && [ "$got" = $WANT ]; then say "ok   the archive opens on this chip: $(tail -1 "$OUT/records/decode.txt")"
 else say "FAIL the archive did not open (rc $RC, sha256 ${got:-no file}): $(tail -1 "$OUT/records/decode.txt" | cut -c1-160)"; fail=1; fi
 
 # 2. one unit in the last place, once a chunk: it must not open
-go dec_ulp "$LB" "$TOK" "$HERE/archive/enwik4.rz" "$OUT/plant.out"
+go dec_ulp "$LB" "$TOK" "$HERE/archive/$NAME.rz" "$OUT/plant.out"
 if [ $RC = 1 ] && [ ! -e "$OUT/plant.out" ] && grep -q "^FAIL: chunk 0: the decoded bytes are not the archive's (mark differs)" "$OUT/records/dec_ulp.txt"; then
   say "ok   one logit one ulp up: $(grep -m1 '^FAIL' "$OUT/records/dec_ulp.txt") (rc 1, no file)"
 else say "FAIL the one-ulp decoder did not fail as it must (rc $RC, file $([ -e "$OUT/plant.out" ] && echo written || echo absent)): $(tail -1 "$OUT/records/dec_ulp.txt" | cut -c1-160)"; fail=1; fi
 
 # 3. this chip's encode is the archive
-if [ -f "$OUT/enwik4.out" ]; then
-  go encode "$LB" "$TOK" "$OUT/enwik4.out" "$OUT/here.rz" 1024
-  if [ $RC = 0 ] && cmp -s "$OUT/here.rz" archive/enwik4.rz; then say "ok   this chip's archive is the published one, byte for byte: $(tail -1 "$OUT/records/encode.txt")"
+if [ -f "$OUT/$NAME.out" ]; then
+  go encode "$LB" "$TOK" "$OUT/$NAME.out" "$OUT/here.rz" 1024
+  if [ $RC = 0 ] && cmp -s "$OUT/here.rz" archive/$NAME.rz; then say "ok   this chip's archive is the published one, byte for byte: $(tail -1 "$OUT/records/encode.txt")"
   else say "FAIL this chip's archive is not the published one (rc $RC): $(tail -1 "$OUT/records/encode.txt" | cut -c1-160)"; fail=1; fi
 else say "FAIL no decoded file to encode"; fail=1; fi
 

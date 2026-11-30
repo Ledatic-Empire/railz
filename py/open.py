@@ -12,10 +12,9 @@ Two checks, exit 0 and a last line PASS only when both hold:
   2. with one logit raised one unit in the last place at one step, it must not open
 """
 import hashlib
+import json
 import platform
-import subprocess
 import sys
-import tempfile
 import time
 from pathlib import Path
 
@@ -25,12 +24,17 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import railz  # noqa: E402
 from qwen3_ref import Qwen3  # noqa: E402
-from tok_table import load  # noqa: E402
+from tok_table import bytes_to_unicode  # noqa: E402
 
 WANT = "321868b6f37a7bc0b1253c7fa04c3823de4a6f4a61f939cd514720d2aef38284"
 ARCH = "becc8747478da3628a8db67524cf0ff5768b9d3cffd115c7fa3efa6fee02c7a1"
 WEIGHTS = "392e8d466d56100ada00eb82031fb854297fc9e389b7d303eba3af114e87bce2"   # model.safetensors
-TABLE = "278e0fdb735241ca03ccedaac9c81520abcd9c5a86d750ebb0adfd6ae3707d35"     # the token table, built here
+VOCAB_SHA256 = "33bc5cb3ea15d95094254600052ea2af5a2b1f2329fe534700587ac0e40a8b2d"   # every token's bytes, length-prefixed, in id order
+# The archive's header also names the encoder's token table by hash. That table holds, beside the token
+# strings, the letter and number ranges of Unicode 14.0.0 for the encoder's splitter, so rebuilding it
+# gives other bytes under a Python with another Unicode version. A decoder needs only the token
+# strings, read here from tokenizer.json and held to VOCAB_SHA256; the table's hash is passed through.
+TABLE = "278e0fdb735241ca03ccedaac9c81520abcd9c5a86d750ebb0adfd6ae3707d35"
 # The archive's header names the model by the hash of the Rail engine's converted file, which this
 # program never reads. It is passed through so the header check holds; the weights this program does
 # read are held to WEIGHTS above, and every chunk to its mark.
@@ -43,6 +47,16 @@ def sha(path):
         for b in iter(lambda: f.read(1 << 20), b""):
             h.update(b)
     return h.hexdigest()
+
+
+def token_bytes(snap):
+    """id -> bytes for the 151,643 tokens that are byte strings (NUMERICS Z0), from tokenizer.json."""
+    vocab = json.loads((Path(snap) / "tokenizer.json").read_text(encoding="utf-8"))["model"]["vocab"]
+    u2b = {u: b for b, u in bytes_to_unicode().items()}
+    out = [None] * (max(vocab.values()) + 1)
+    for text, i in vocab.items():
+        out[i] = bytes(u2b[c] for c in text)
+    return out
 
 
 class Model:
@@ -70,14 +84,12 @@ def main():
     if hashlib.sha256(blob).hexdigest() != ARCH:
         print("FAIL: archive/enwik4.rz is not the published archive")
         return 1
-    with tempfile.TemporaryDirectory() as d:
-        tok = Path(d) / "table.tok"
-        subprocess.run([sys.executable, "-I", str(HERE / "tok_table.py"), snap, str(tok)], check=True, stdout=subprocess.DEVNULL)
-        vsha = sha(tok)
-        if vsha != TABLE:
-            print(f"FAIL: the token table built here is {vsha}, not the archive's")
-            return 1
-        tb = load(str(tok))
+    tb = token_bytes(snap)
+    got = hashlib.sha256(b"".join(len(x).to_bytes(4, "little") + x for x in tb)).hexdigest()
+    if got != VOCAB_SHA256:
+        print(f"FAIL: the checkpoint's token strings hash to {got}, not the pinned ones")
+        return 1
+    vsha = TABLE
     model = Model(snap)
     bad = 0
 

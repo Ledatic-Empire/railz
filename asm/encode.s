@@ -20412,6 +20412,25 @@ _pre_end:
     add rsp, 48
     call _last_crlf
     mov [rbp+88], rax
+    mov rax, [rbp+24]
+    sub rsp, 16
+    mov [rsp], rax
+    mov rax, [rbp+32]
+    sub rsp, 16
+    mov [rsp], rax
+    mov rax, [rbp+80]
+    sub rsp, 16
+    mov [rsp], rax
+    mov rax, [rbp+32]
+    sub rsp, 16
+    mov [rsp], rax
+    mov rdi, [rsp+48]
+    mov rsi, [rsp+32]
+    mov rdx, [rsp+16]
+    mov rcx, [rsp+0]
+    add rsp, 64
+    call _ws_last
+    mov [rbp+96], rax
     mov rcx, [rbp+80]
     mov rax, [rbp+32]
     mov rdi, rcx
@@ -20483,55 +20502,25 @@ _pre_end:
     mov rax, [rbp+80]
     jmp .Lx_end_1116
 .Lx_else_1116:
-    mov rcx, [rbp+80]
+    mov rcx, [rbp+96]
     mov rax, [rbp+32]
     mov r10, rcx
     and r10, rax
     test r10, 1
     jz .Lx_op_heap_1120
-    sub rcx, rax
-    lea rax, [rcx+1]
+    cmp rcx, rax
+    setg al
+    movzx rax, al
+    lea rax, [rax*2+1]
     jmp .Lx_op_done_1120
 .Lx_op_heap_1120:
     mov rdi, rcx
     mov rsi, rax
-    call _rail_sub@PLT
+    call _rail_gt@PLT
 .Lx_op_done_1120:
-    sub rsp, 16
-    mov [rsp], rax
-    mov rax, 5
-    mov rcx, [rsp]
-    add rsp, 16
-    mov r10, rcx
-    and r10, rax
-    test r10, 1
-    jz .Lx_op_heap_1122
-    cmp rcx, rax
-    setge al
-    movzx rax, al
-    lea rax, [rax*2+1]
-    jmp .Lx_op_done_1122
-.Lx_op_heap_1122:
-    mov rdi, rcx
-    mov rsi, rax
-    call _rail_ge@PLT
-.Lx_op_done_1122:
     cmp rax, 1
     je .Lx_else_1119
-    mov rcx, [rbp+80]
-    mov rax, 3
-    mov r10, rcx
-    and r10, rax
-    test r10, 1
-    jz .Lx_op_heap_1123
-    sub rcx, rax
-    lea rax, [rcx+1]
-    jmp .Lx_op_done_1123
-.Lx_op_heap_1123:
-    mov rdi, rcx
-    mov rsi, rax
-    call _rail_sub@PLT
-.Lx_op_done_1123:
+    mov rax, [rbp+96]
     jmp .Lx_end_1119
 .Lx_else_1119:
     mov rax, [rbp+80]
@@ -20591,10 +20580,10 @@ _alt_a:
     add rsp, 16
     or rax, rcx
     cmp rax, 1
-    je .Lx_else_1125
+    je .Lx_else_1122
     mov rax, 1
-    jmp .Lx_end_1125
-.Lx_else_1125:
+    jmp .Lx_end_1122
+.Lx_else_1122:
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -20643,15 +20632,15 @@ _alt_a:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1138
+    jz .Lx_op_heap_1135
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1138
-.Lx_op_heap_1138:
+    jmp .Lx_op_done_1135
+.Lx_op_heap_1135:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1138:
+.Lx_op_done_1135:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+32]
@@ -20660,19 +20649,19 @@ _alt_a:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1139
+    jz .Lx_op_heap_1136
     cmp rcx, rax
     setl al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1139
-.Lx_op_heap_1139:
+    jmp .Lx_op_done_1136
+.Lx_op_heap_1136:
     mov rdi, rcx
     mov rsi, rax
     call _rail_lt@PLT
-.Lx_op_done_1139:
+.Lx_op_done_1136:
     cmp rax, 1
-    je .Lx_else_1135
+    je .Lx_else_1132
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -20688,15 +20677,15 @@ _alt_a:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1142
+    jz .Lx_op_heap_1139
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1142
-.Lx_op_heap_1142:
+    jmp .Lx_op_done_1139
+.Lx_op_heap_1139:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1142:
+.Lx_op_done_1139:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+32]
@@ -20707,10 +20696,10 @@ _alt_a:
     mov rdx, [rsp+0]
     add rsp, 48
     call _cp_at
-    jmp .Lx_end_1135
-.Lx_else_1135:
+    jmp .Lx_end_1132
+.Lx_else_1132:
     mov rax, -1
-.Lx_end_1135:
+.Lx_end_1132:
     mov [rbp+56], rax
     mov rcx, [rbp+40]
     mov rax, 231
@@ -20798,7 +20787,7 @@ _alt_a:
     add rsp, 16
     or rax, rcx
     cmp rax, 1
-    je .Lx_else_1143
+    je .Lx_else_1140
     mov rcx, [rbp+24]
     mov rax, 3
     add rax, rcx
@@ -20811,17 +20800,17 @@ _alt_a:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1172
+    jz .Lx_op_heap_1169
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1172
-.Lx_op_heap_1172:
+    jmp .Lx_op_done_1169
+.Lx_op_heap_1169:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1172:
-    jmp .Lx_end_1143
-.Lx_else_1143:
+.Lx_op_done_1169:
+    jmp .Lx_end_1140
+.Lx_else_1140:
     mov rcx, [rbp+40]
     mov rax, 229
     mov rdi, rcx
@@ -20858,7 +20847,7 @@ _alt_a:
     add rsp, 16
     and rax, rcx
     cmp rax, 1
-    je .Lx_else_1173
+    je .Lx_else_1170
     mov rcx, [rbp+24]
     mov rax, 5
     add rax, rcx
@@ -20871,17 +20860,17 @@ _alt_a:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1187
+    jz .Lx_op_heap_1184
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1187
-.Lx_op_heap_1187:
+    jmp .Lx_op_done_1184
+.Lx_op_heap_1184:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1187:
-    jmp .Lx_end_1173
-.Lx_else_1173:
+.Lx_op_done_1184:
+    jmp .Lx_end_1170
+.Lx_else_1170:
     mov rcx, [rbp+40]
     mov rax, 237
     mov rdi, rcx
@@ -20918,7 +20907,7 @@ _alt_a:
     add rsp, 16
     and rax, rcx
     cmp rax, 1
-    je .Lx_else_1188
+    je .Lx_else_1185
     mov rcx, [rbp+24]
     mov rax, 5
     add rax, rcx
@@ -20931,17 +20920,17 @@ _alt_a:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1202
+    jz .Lx_op_heap_1199
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1202
-.Lx_op_heap_1202:
+    jmp .Lx_op_done_1199
+.Lx_op_heap_1199:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1202:
-    jmp .Lx_end_1188
-.Lx_else_1188:
+.Lx_op_done_1199:
+    jmp .Lx_end_1185
+.Lx_else_1185:
     mov rcx, [rbp+40]
     mov rax, 217
     mov rdi, rcx
@@ -20978,7 +20967,7 @@ _alt_a:
     add rsp, 16
     and rax, rcx
     cmp rax, 1
-    je .Lx_else_1203
+    je .Lx_else_1200
     mov rcx, [rbp+24]
     mov rax, 5
     add rax, rcx
@@ -20991,23 +20980,23 @@ _alt_a:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1217
+    jz .Lx_op_heap_1214
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1217
-.Lx_op_heap_1217:
+    jmp .Lx_op_done_1214
+.Lx_op_heap_1214:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1217:
-    jmp .Lx_end_1203
-.Lx_else_1203:
+.Lx_op_done_1214:
+    jmp .Lx_end_1200
+.Lx_else_1200:
     mov rax, 1
-.Lx_end_1203:
-.Lx_end_1188:
-.Lx_end_1173:
-.Lx_end_1143:
-.Lx_end_1125:
+.Lx_end_1200:
+.Lx_end_1185:
+.Lx_end_1170:
+.Lx_end_1140:
+.Lx_end_1122:
     add rsp, 96
     pop rbp
     ret
@@ -21069,10 +21058,10 @@ _alt_b:
     mov rsi, rax
     call _rail_eq@PLT
     cmp rax, 1
-    je .Lx_else_1218
+    je .Lx_else_1215
     mov rax, 3
-    jmp .Lx_end_1218
-.Lx_else_1218:
+    jmp .Lx_end_1215
+.Lx_else_1215:
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -21083,7 +21072,7 @@ _alt_b:
     mov rsi, [rsp+0]
     add rsp, 32
     call _is_M
-.Lx_end_1218:
+.Lx_end_1215:
     mov [rbp+64], rax
     mov rax, [rbp+16]
     sub rsp, 16
@@ -21143,12 +21132,12 @@ _alt_b:
     add rsp, 16
     or rax, rcx
     cmp rax, 1
-    je .Lx_else_1220
+    je .Lx_else_1217
     mov rax, 1
-    jmp .Lx_end_1220
-.Lx_else_1220:
+    jmp .Lx_end_1217
+.Lx_else_1217:
     mov rax, 3
-.Lx_end_1220:
+.Lx_end_1217:
     mov [rbp+72], rax
     mov rcx, [rbp+72]
     mov rax, 3
@@ -21163,15 +21152,15 @@ _alt_b:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1229
+    jz .Lx_op_heap_1226
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1229
-.Lx_op_heap_1229:
+    jmp .Lx_op_done_1226
+.Lx_op_heap_1226:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1229:
+.Lx_op_done_1226:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+40]
@@ -21180,22 +21169,22 @@ _alt_b:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1231
+    jz .Lx_op_heap_1228
     cmp rcx, rax
     setl al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1231
-.Lx_op_heap_1231:
+    jmp .Lx_op_done_1228
+.Lx_op_heap_1228:
     mov rdi, rcx
     mov rsi, rax
     call _rail_lt@PLT
-.Lx_op_done_1231:
+.Lx_op_done_1228:
     mov rcx, [rsp]
     add rsp, 16
     and rax, rcx
     cmp rax, 1
-    je .Lx_else_1226
+    je .Lx_else_1223
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -21207,15 +21196,15 @@ _alt_b:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1233
+    jz .Lx_op_heap_1230
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1233
-.Lx_op_heap_1233:
+    jmp .Lx_op_done_1230
+.Lx_op_heap_1230:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1233:
+.Lx_op_done_1230:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+40]
@@ -21227,23 +21216,23 @@ _alt_b:
     mov rcx, [rsp+0]
     add rsp, 64
     call _lm_run
-    jmp .Lx_end_1226
-.Lx_else_1226:
+    jmp .Lx_end_1223
+.Lx_else_1223:
     mov rcx, [rbp+32]
     mov rax, [rbp+56]
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1235
+    jz .Lx_op_heap_1232
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1235
-.Lx_op_heap_1235:
+    jmp .Lx_op_done_1232
+.Lx_op_heap_1232:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1235:
-.Lx_end_1226:
+.Lx_op_done_1232:
+.Lx_end_1223:
     mov [rbp+80], rax
     mov rcx, [rbp+72]
     mov rax, 3
@@ -21261,46 +21250,46 @@ _alt_b:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1240
+    jz .Lx_op_heap_1237
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1240
-.Lx_op_heap_1240:
+    jmp .Lx_op_done_1237
+.Lx_op_heap_1237:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1240:
+.Lx_op_done_1237:
     mov rcx, [rsp]
     add rsp, 16
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1242
+    jz .Lx_op_heap_1239
     cmp rcx, rax
     setg al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1242
-.Lx_op_heap_1242:
+    jmp .Lx_op_done_1239
+.Lx_op_heap_1239:
     mov rdi, rcx
     mov rsi, rax
     call _rail_gt@PLT
-.Lx_op_done_1242:
+.Lx_op_done_1239:
     mov rcx, [rsp]
     add rsp, 16
     and rax, rcx
     cmp rax, 1
-    je .Lx_else_1237
+    je .Lx_else_1234
     mov rax, [rbp+80]
-    jmp .Lx_end_1237
-.Lx_else_1237:
+    jmp .Lx_end_1234
+.Lx_else_1234:
     mov rcx, [rbp+64]
     mov rax, 3
     mov rdi, rcx
     mov rsi, rax
     call _rail_eq@PLT
     cmp rax, 1
-    je .Lx_else_1244
+    je .Lx_else_1241
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -21321,11 +21310,11 @@ _alt_b:
     add rsp, 128
     pop rbp
     jmp _lm_run
-    jmp .Lx_end_1244
-.Lx_else_1244:
+    jmp .Lx_end_1241
+.Lx_else_1241:
     mov rax, 1
-.Lx_end_1244:
-.Lx_end_1237:
+.Lx_end_1241:
+.Lx_end_1234:
     add rsp, 128
     pop rbp
     ret
@@ -21343,22 +21332,22 @@ _lm_run:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1248
+    jz .Lx_op_heap_1245
     cmp rcx, rax
     setge al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1248
-.Lx_op_heap_1248:
+    jmp .Lx_op_done_1245
+.Lx_op_heap_1245:
     mov rdi, rcx
     mov rsi, rax
     call _rail_ge@PLT
-.Lx_op_done_1248:
+.Lx_op_done_1245:
     cmp rax, 1
-    je .Lx_else_1247
+    je .Lx_else_1244
     mov rax, [rbp+32]
-    jmp .Lx_end_1247
-.Lx_else_1247:
+    jmp .Lx_end_1244
+.Lx_else_1244:
     mov rax, [rbp+24]
     sub rsp, 16
     mov [rsp], rax
@@ -21416,7 +21405,7 @@ _lm_run:
     add rsp, 16
     or rax, rcx
     cmp rax, 1
-    je .Lx_else_1250
+    je .Lx_else_1247
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -21445,15 +21434,15 @@ _lm_run:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1254
+    jz .Lx_op_heap_1251
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1254
-.Lx_op_heap_1254:
+    jmp .Lx_op_done_1251
+.Lx_op_heap_1251:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1254:
+.Lx_op_done_1251:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+40]
@@ -21467,11 +21456,11 @@ _lm_run:
     add rsp, 128
     pop rbp
     jmp _lm_run
-    jmp .Lx_end_1250
-.Lx_else_1250:
+    jmp .Lx_end_1247
+.Lx_else_1247:
     mov rax, [rbp+32]
-.Lx_end_1250:
 .Lx_end_1247:
+.Lx_end_1244:
     add rsp, 128
     pop rbp
     ret
@@ -21530,15 +21519,15 @@ _alt_d:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1258
+    jz .Lx_op_heap_1255
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1258
-.Lx_op_heap_1258:
+    jmp .Lx_op_done_1255
+.Lx_op_heap_1255:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1258:
+.Lx_op_done_1255:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+40]
@@ -21547,22 +21536,22 @@ _alt_d:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1260
+    jz .Lx_op_heap_1257
     cmp rcx, rax
     setl al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1260
-.Lx_op_heap_1260:
+    jmp .Lx_op_done_1257
+.Lx_op_heap_1257:
     mov rdi, rcx
     mov rsi, rax
     call _rail_lt@PLT
-.Lx_op_done_1260:
+.Lx_op_done_1257:
     mov rcx, [rsp]
     add rsp, 16
     and rax, rcx
     cmp rax, 1
-    je .Lx_else_1255
+    je .Lx_else_1252
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -21574,15 +21563,15 @@ _alt_d:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1262
+    jz .Lx_op_heap_1259
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1262
-.Lx_op_heap_1262:
+    jmp .Lx_op_done_1259
+.Lx_op_heap_1259:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1262:
+.Lx_op_done_1259:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+40]
@@ -21603,33 +21592,33 @@ _alt_d:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1265
+    jz .Lx_op_heap_1262
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1265
-.Lx_op_heap_1265:
+    jmp .Lx_op_done_1262
+.Lx_op_heap_1262:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1265:
+.Lx_op_done_1262:
     mov rcx, [rsp]
     add rsp, 16
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1267
+    jz .Lx_op_heap_1264
     cmp rcx, rax
     setg al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1267
-.Lx_op_heap_1267:
+    jmp .Lx_op_done_1264
+.Lx_op_heap_1264:
     mov rdi, rcx
     mov rsi, rax
     call _rail_gt@PLT
-.Lx_op_done_1267:
+.Lx_op_done_1264:
     cmp rax, 1
-    je .Lx_else_1264
+    je .Lx_else_1261
     mov rax, [rbp+24]
     sub rsp, 16
     mov [rsp], rax
@@ -21646,8 +21635,49 @@ _alt_d:
     add rsp, 96
     pop rbp
     jmp _crlf_run
-    jmp .Lx_end_1264
-.Lx_else_1264:
+    jmp .Lx_end_1261
+.Lx_else_1261:
+    mov rcx, [rbp+56]
+    mov rax, [rbp+32]
+    mov r10, rcx
+    and r10, rax
+    test r10, 1
+    jz .Lx_op_heap_1266
+    cmp rcx, rax
+    setg al
+    movzx rax, al
+    lea rax, [rax*2+1]
+    jmp .Lx_op_done_1266
+.Lx_op_heap_1266:
+    mov rdi, rcx
+    mov rsi, rax
+    call _rail_gt@PLT
+.Lx_op_done_1266:
+    cmp rax, 1
+    je .Lx_else_1265
+    mov rax, [rbp+24]
+    sub rsp, 16
+    mov [rsp], rax
+    mov rax, [rbp+56]
+    sub rsp, 16
+    mov [rsp], rax
+    mov rax, [rbp+40]
+    sub rsp, 16
+    mov [rsp], rax
+    mov rdi, [rsp+32]
+    mov rsi, [rsp+16]
+    mov rdx, [rsp+0]
+    add rsp, 48
+    add rsp, 96
+    pop rbp
+    jmp _crlf_run
+    jmp .Lx_end_1265
+.Lx_else_1265:
+    mov rax, 1
+.Lx_end_1265:
+.Lx_end_1261:
+    jmp .Lx_end_1252
+.Lx_else_1252:
     mov rcx, [rbp+56]
     mov rax, [rbp+32]
     mov r10, rcx
@@ -21686,48 +21716,7 @@ _alt_d:
 .Lx_else_1268:
     mov rax, 1
 .Lx_end_1268:
-.Lx_end_1264:
-    jmp .Lx_end_1255
-.Lx_else_1255:
-    mov rcx, [rbp+56]
-    mov rax, [rbp+32]
-    mov r10, rcx
-    and r10, rax
-    test r10, 1
-    jz .Lx_op_heap_1272
-    cmp rcx, rax
-    setg al
-    movzx rax, al
-    lea rax, [rax*2+1]
-    jmp .Lx_op_done_1272
-.Lx_op_heap_1272:
-    mov rdi, rcx
-    mov rsi, rax
-    call _rail_gt@PLT
-.Lx_op_done_1272:
-    cmp rax, 1
-    je .Lx_else_1271
-    mov rax, [rbp+24]
-    sub rsp, 16
-    mov [rsp], rax
-    mov rax, [rbp+56]
-    sub rsp, 16
-    mov [rsp], rax
-    mov rax, [rbp+40]
-    sub rsp, 16
-    mov [rsp], rax
-    mov rdi, [rsp+32]
-    mov rsi, [rsp+16]
-    mov rdx, [rsp+0]
-    add rsp, 48
-    add rsp, 96
-    pop rbp
-    jmp _crlf_run
-    jmp .Lx_end_1271
-.Lx_else_1271:
-    mov rax, 1
-.Lx_end_1271:
-.Lx_end_1255:
+.Lx_end_1252:
     add rsp, 96
     pop rbp
     ret
@@ -21826,12 +21815,12 @@ _is_other:
     add rsp, 16
     or rax, rcx
     cmp rax, 1
-    je .Lx_else_1274
+    je .Lx_else_1271
     mov rax, 1
-    jmp .Lx_end_1274
-.Lx_else_1274:
+    jmp .Lx_end_1271
+.Lx_else_1271:
     mov rax, 3
-.Lx_end_1274:
+.Lx_end_1271:
     add rsp, 48
     pop rbp
     ret
@@ -21849,22 +21838,22 @@ _other_run:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1283
+    jz .Lx_op_heap_1280
     cmp rcx, rax
     setge al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1283
-.Lx_op_heap_1283:
+    jmp .Lx_op_done_1280
+.Lx_op_heap_1280:
     mov rdi, rcx
     mov rsi, rax
     call _rail_ge@PLT
-.Lx_op_done_1283:
+.Lx_op_done_1280:
     cmp rax, 1
-    je .Lx_else_1282
+    je .Lx_else_1279
     mov rax, [rbp+32]
-    jmp .Lx_end_1282
-.Lx_else_1282:
+    jmp .Lx_end_1279
+.Lx_else_1279:
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -21897,7 +21886,7 @@ _other_run:
     mov rsi, rax
     call _rail_eq@PLT
     cmp rax, 1
-    je .Lx_else_1285
+    je .Lx_else_1282
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -21926,15 +21915,15 @@ _other_run:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1287
+    jz .Lx_op_heap_1284
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1287
-.Lx_op_heap_1287:
+    jmp .Lx_op_done_1284
+.Lx_op_heap_1284:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1287:
+.Lx_op_done_1284:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+40]
@@ -21948,11 +21937,11 @@ _other_run:
     add rsp, 144
     pop rbp
     jmp _other_run
-    jmp .Lx_end_1285
-.Lx_else_1285:
+    jmp .Lx_end_1282
+.Lx_else_1282:
     mov rax, [rbp+32]
-.Lx_end_1285:
 .Lx_end_1282:
+.Lx_end_1279:
     add rsp, 144
     pop rbp
     ret
@@ -21996,7 +21985,7 @@ _crlf_run:
     add rsp, 16
     and rax, rcx
     cmp rax, 1
-    je .Lx_else_1288
+    je .Lx_else_1285
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -22016,10 +22005,10 @@ _crlf_run:
     add rsp, 96
     pop rbp
     jmp _crlf_run
-    jmp .Lx_end_1288
-.Lx_else_1288:
+    jmp .Lx_end_1285
+.Lx_else_1285:
     mov rax, [rbp+24]
-.Lx_end_1288:
+.Lx_end_1285:
     add rsp, 96
     pop rbp
     ret
@@ -22037,22 +22026,22 @@ _ws_run:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1296
+    jz .Lx_op_heap_1293
     cmp rcx, rax
     setge al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1296
-.Lx_op_heap_1296:
+    jmp .Lx_op_done_1293
+.Lx_op_heap_1293:
     mov rdi, rcx
     mov rsi, rax
     call _rail_ge@PLT
-.Lx_op_done_1296:
+.Lx_op_done_1293:
     cmp rax, 1
-    je .Lx_else_1295
+    je .Lx_else_1292
     mov rax, [rbp+32]
-    jmp .Lx_end_1295
-.Lx_else_1295:
+    jmp .Lx_end_1292
+.Lx_else_1292:
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -22085,7 +22074,7 @@ _ws_run:
     mov rsi, rax
     call _rail_eq@PLT
     cmp rax, 1
-    je .Lx_else_1298
+    je .Lx_else_1295
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -22114,15 +22103,15 @@ _ws_run:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1300
+    jz .Lx_op_heap_1297
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1300
-.Lx_op_heap_1300:
+    jmp .Lx_op_done_1297
+.Lx_op_heap_1297:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1300:
+.Lx_op_done_1297:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+40]
@@ -22136,12 +22125,96 @@ _ws_run:
     add rsp, 144
     pop rbp
     jmp _ws_run
+    jmp .Lx_end_1295
+.Lx_else_1295:
+    mov rax, [rbp+32]
+.Lx_end_1295:
+.Lx_end_1292:
+    add rsp, 144
+    pop rbp
+    ret
+
+_ws_last:
+    push rbp
+    sub rsp, 112
+    mov rbp, rsp
+    mov [rbp+16], rdi
+    mov [rbp+24], rsi
+    mov [rbp+32], rdx
+    mov [rbp+40], rcx
+    mov rcx, [rbp+24]
+    mov rax, [rbp+32]
+    mov r10, rcx
+    and r10, rax
+    test r10, 1
+    jz .Lx_op_heap_1299
+    cmp rcx, rax
+    setge al
+    movzx rax, al
+    lea rax, [rax*2+1]
+    jmp .Lx_op_done_1299
+.Lx_op_heap_1299:
+    mov rdi, rcx
+    mov rsi, rax
+    call _rail_ge@PLT
+.Lx_op_done_1299:
+    cmp rax, 1
+    je .Lx_else_1298
+    mov rax, [rbp+40]
     jmp .Lx_end_1298
 .Lx_else_1298:
+    mov rax, [rbp+16]
+    sub rsp, 16
+    mov [rsp], rax
+    mov rax, [rbp+24]
+    sub rsp, 16
+    mov [rsp], rax
+    mov rax, [rbp+16]
+    sub rsp, 16
+    mov [rsp], rax
+    mov rax, [rbp+24]
+    sub rsp, 16
+    mov [rsp], rax
     mov rax, [rbp+32]
+    sub rsp, 16
+    mov [rsp], rax
+    mov rdi, [rsp+32]
+    mov rsi, [rsp+16]
+    mov rdx, [rsp+0]
+    add rsp, 48
+    call _len_at
+    mov rcx, [rsp]
+    add rsp, 16
+    mov r10, rcx
+    and r10, rax
+    test r10, 1
+    jz .Lx_op_heap_1301
+    add rax, rcx
+    dec rax
+    jmp .Lx_op_done_1301
+.Lx_op_heap_1301:
+    mov rdi, rcx
+    mov rsi, rax
+    call _rail_add@PLT
+.Lx_op_done_1301:
+    sub rsp, 16
+    mov [rsp], rax
+    mov rax, [rbp+32]
+    sub rsp, 16
+    mov [rsp], rax
+    mov rax, [rbp+24]
+    sub rsp, 16
+    mov [rsp], rax
+    mov rdi, [rsp+48]
+    mov rsi, [rsp+32]
+    mov rdx, [rsp+16]
+    mov rcx, [rsp+0]
+    add rsp, 64
+    add rsp, 112
+    pop rbp
+    jmp _ws_last
 .Lx_end_1298:
-.Lx_end_1295:
-    add rsp, 144
+    add rsp, 112
     pop rbp
     ret
 
@@ -22189,22 +22262,22 @@ _last_crlf_go:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1302
+    jz .Lx_op_heap_1303
     cmp rcx, rax
     setge al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1302
-.Lx_op_heap_1302:
+    jmp .Lx_op_done_1303
+.Lx_op_heap_1303:
     mov rdi, rcx
     mov rsi, rax
     call _rail_ge@PLT
-.Lx_op_done_1302:
+.Lx_op_done_1303:
     cmp rax, 1
-    je .Lx_else_1301
+    je .Lx_else_1302
     mov rax, [rbp+40]
-    jmp .Lx_end_1301
-.Lx_else_1301:
+    jmp .Lx_end_1302
+.Lx_else_1302:
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -22226,7 +22299,7 @@ _last_crlf_go:
     mov rsi, rax
     call _rail_eq@PLT
     cmp rax, 1
-    je .Lx_else_1304
+    je .Lx_else_1305
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -22235,15 +22308,15 @@ _last_crlf_go:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1306
+    jz .Lx_op_heap_1307
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1306
-.Lx_op_heap_1306:
+    jmp .Lx_op_done_1307
+.Lx_op_heap_1307:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1306:
+.Lx_op_done_1307:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+32]
@@ -22254,15 +22327,15 @@ _last_crlf_go:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1308
+    jz .Lx_op_heap_1309
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1308
-.Lx_op_heap_1308:
+    jmp .Lx_op_done_1309
+.Lx_op_heap_1309:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1308:
+.Lx_op_done_1309:
     sub rsp, 16
     mov [rsp], rax
     mov rdi, [rsp+48]
@@ -22273,8 +22346,8 @@ _last_crlf_go:
     add rsp, 112
     pop rbp
     jmp _last_crlf_go
-    jmp .Lx_end_1304
-.Lx_else_1304:
+    jmp .Lx_end_1305
+.Lx_else_1305:
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -22283,15 +22356,15 @@ _last_crlf_go:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1310
+    jz .Lx_op_heap_1311
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1310
-.Lx_op_heap_1310:
+    jmp .Lx_op_done_1311
+.Lx_op_heap_1311:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1310:
+.Lx_op_done_1311:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+32]
@@ -22308,8 +22381,8 @@ _last_crlf_go:
     add rsp, 112
     pop rbp
     jmp _last_crlf_go
-.Lx_end_1304:
-.Lx_end_1301:
+.Lx_end_1305:
+.Lx_end_1302:
     add rsp, 112
     pop rbp
     ret
@@ -22343,15 +22416,15 @@ _merge_of:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1312
+    jz .Lx_op_heap_1313
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1312
-.Lx_op_heap_1312:
+    jmp .Lx_op_done_1313
+.Lx_op_heap_1313:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1312:
+.Lx_op_done_1313:
     sub rsp, 16
     mov [rsp], rax
     mov rcx, [rbp+24]
@@ -22396,36 +22469,36 @@ _merge_go:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1317
+    jz .Lx_op_heap_1318
     cmp rcx, rax
     setg al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1317
-.Lx_op_heap_1317:
+    jmp .Lx_op_done_1318
+.Lx_op_heap_1318:
     mov rdi, rcx
     mov rsi, rax
     call _rail_gt@PLT
-.Lx_op_done_1317:
+.Lx_op_done_1318:
     cmp rax, 1
-    je .Lx_else_1316
+    je .Lx_else_1317
     mov rax, -1
-    jmp .Lx_end_1316
-.Lx_else_1316:
+    jmp .Lx_end_1317
+.Lx_else_1317:
     mov rcx, [rbp+32]
     mov rax, [rbp+40]
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1319
+    jz .Lx_op_heap_1320
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1319
-.Lx_op_heap_1319:
+    jmp .Lx_op_done_1320
+.Lx_op_heap_1320:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1319:
+.Lx_op_done_1320:
     sub rsp, 16
     mov [rsp], rax
     mov rax, 5
@@ -22434,7 +22507,7 @@ _merge_go:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1321
+    jz .Lx_op_heap_1322
     mov r10, rax
     sar r10, 1
     mov rax, rcx
@@ -22442,12 +22515,12 @@ _merge_go:
     cqo
     idiv r10
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1321
-.Lx_op_heap_1321:
+    jmp .Lx_op_done_1322
+.Lx_op_heap_1322:
     mov rdi, rcx
     mov rsi, rax
     call _rail_div@PLT
-.Lx_op_done_1321:
+.Lx_op_done_1322:
     mov [rbp+56], rax
     mov rax, [rbp+16]
     sub rsp, 16
@@ -22460,31 +22533,31 @@ _merge_go:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1322
+    jz .Lx_op_heap_1323
     sar rcx, 1
     sar rax, 1
     imul rax, rcx
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1322
-.Lx_op_heap_1322:
+    jmp .Lx_op_done_1323
+.Lx_op_heap_1323:
     mov rdi, rcx
     mov rsi, rax
     call _rail_mul@PLT
-.Lx_op_done_1322:
+.Lx_op_done_1323:
     mov rcx, [rsp]
     add rsp, 16
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1324
+    jz .Lx_op_heap_1325
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1324
-.Lx_op_heap_1324:
+    jmp .Lx_op_done_1325
+.Lx_op_heap_1325:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1324:
+.Lx_op_done_1325:
     sub rsp, 16
     mov [rsp], rax
     mov rsi, [rsp]
@@ -22507,19 +22580,19 @@ _merge_go:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1327
+    jz .Lx_op_heap_1328
     cmp rcx, rax
     setl al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1327
-.Lx_op_heap_1327:
+    jmp .Lx_op_done_1328
+.Lx_op_heap_1328:
     mov rdi, rcx
     mov rsi, rax
     call _rail_lt@PLT
-.Lx_op_done_1327:
+.Lx_op_done_1328:
     cmp rax, 1
-    je .Lx_else_1326
+    je .Lx_else_1327
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -22534,15 +22607,15 @@ _merge_go:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1329
+    jz .Lx_op_heap_1330
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1329
-.Lx_op_heap_1329:
+    jmp .Lx_op_done_1330
+.Lx_op_heap_1330:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1329:
+.Lx_op_done_1330:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+48]
@@ -22557,26 +22630,26 @@ _merge_go:
     add rsp, 112
     pop rbp
     jmp _merge_go
-    jmp .Lx_end_1326
-.Lx_else_1326:
+    jmp .Lx_end_1327
+.Lx_else_1327:
     mov rcx, [rbp+48]
     mov rax, [rbp+64]
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1332
+    jz .Lx_op_heap_1333
     cmp rcx, rax
     setg al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1332
-.Lx_op_heap_1332:
+    jmp .Lx_op_done_1333
+.Lx_op_heap_1333:
     mov rdi, rcx
     mov rsi, rax
     call _rail_gt@PLT
-.Lx_op_done_1332:
+.Lx_op_done_1333:
     cmp rax, 1
-    je .Lx_else_1331
+    je .Lx_else_1332
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -22588,15 +22661,15 @@ _merge_go:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1334
+    jz .Lx_op_heap_1335
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1334
-.Lx_op_heap_1334:
+    jmp .Lx_op_done_1335
+.Lx_op_heap_1335:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1334:
+.Lx_op_done_1335:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+40]
@@ -22614,8 +22687,8 @@ _merge_go:
     add rsp, 112
     pop rbp
     jmp _merge_go
-    jmp .Lx_end_1331
-.Lx_else_1331:
+    jmp .Lx_end_1332
+.Lx_else_1332:
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -22627,34 +22700,17 @@ _merge_go:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1336
+    jz .Lx_op_heap_1337
     sar rcx, 1
     sar rax, 1
     imul rax, rcx
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1336
-.Lx_op_heap_1336:
+    jmp .Lx_op_done_1337
+.Lx_op_heap_1337:
     mov rdi, rcx
     mov rsi, rax
     call _rail_mul@PLT
-.Lx_op_done_1336:
-    mov rcx, [rsp]
-    add rsp, 16
-    mov r10, rcx
-    and r10, rax
-    test r10, 1
-    jz .Lx_op_heap_1338
-    add rax, rcx
-    dec rax
-    jmp .Lx_op_done_1338
-.Lx_op_heap_1338:
-    mov rdi, rcx
-    mov rsi, rax
-    call _rail_add@PLT
-.Lx_op_done_1338:
-    sub rsp, 16
-    mov [rsp], rax
-    mov rax, 17
+.Lx_op_done_1337:
     mov rcx, [rsp]
     add rsp, 16
     mov r10, rcx
@@ -22671,6 +22727,23 @@ _merge_go:
 .Lx_op_done_1339:
     sub rsp, 16
     mov [rsp], rax
+    mov rax, 17
+    mov rcx, [rsp]
+    add rsp, 16
+    mov r10, rcx
+    and r10, rax
+    test r10, 1
+    jz .Lx_op_heap_1340
+    add rax, rcx
+    dec rax
+    jmp .Lx_op_done_1340
+.Lx_op_heap_1340:
+    mov rdi, rcx
+    mov rsi, rax
+    call _rail_add@PLT
+.Lx_op_done_1340:
+    sub rsp, 16
+    mov [rsp], rax
     mov rsi, [rsp]
     add rsp, 16
     mov rdi, [rsp]
@@ -22685,9 +22758,9 @@ _merge_go:
     cmovnz rsi, r10
     call lb_bits_at@PLT
     lea rax, [rax*2+1]
-.Lx_end_1331:
-.Lx_end_1326:
-.Lx_end_1316:
+.Lx_end_1332:
+.Lx_end_1327:
+.Lx_end_1317:
     add rsp, 112
     pop rbp
     ret
@@ -22702,10 +22775,10 @@ _bpe:
     mov rcx, [rbp+32]
     mov rax, 5
     cmp rcx, rax
-    jge .Lx_else_1341
+    jge .Lx_else_1342
     mov rax, [rbp+32]
-    jmp .Lx_end_1341
-.Lx_else_1341:
+    jmp .Lx_end_1342
+.Lx_else_1342:
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -22738,22 +22811,22 @@ _bpe:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1343
+    jz .Lx_op_heap_1344
     cmp rcx, rax
     setl al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1343
-.Lx_op_heap_1343:
+    jmp .Lx_op_done_1344
+.Lx_op_heap_1344:
     mov rdi, rcx
     mov rsi, rax
     call _rail_lt@PLT
-.Lx_op_done_1343:
+.Lx_op_done_1344:
     cmp rax, 1
-    je .Lx_else_1342
+    je .Lx_else_1343
     mov rax, [rbp+32]
-    jmp .Lx_end_1342
-.Lx_else_1342:
+    jmp .Lx_end_1343
+.Lx_else_1343:
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -22780,15 +22853,15 @@ _bpe:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1345
+    jz .Lx_op_heap_1346
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1345
-.Lx_op_heap_1345:
+    jmp .Lx_op_done_1346
+.Lx_op_heap_1346:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1345:
+.Lx_op_done_1346:
     sub rsp, 16
     mov [rsp], rax
     mov rsi, [rsp]
@@ -22817,7 +22890,7 @@ _bpe:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1347
+    jz .Lx_op_heap_1348
     mov r10, rax
     sar r10, 1
     mov rax, rcx
@@ -22825,12 +22898,12 @@ _bpe:
     cqo
     idiv r10
     lea rax, [rdx*2+1]
-    jmp .Lx_op_done_1347
-.Lx_op_heap_1347:
+    jmp .Lx_op_done_1348
+.Lx_op_heap_1348:
     mov rdi, rcx
     mov rsi, rax
     call _rail_mod@PLT
-.Lx_op_done_1347:
+.Lx_op_done_1348:
     sub rsp, 16
     mov [rsp], rax
     mov rdx, [rsp]
@@ -22852,15 +22925,15 @@ _bpe:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1349
+    jz .Lx_op_heap_1350
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1349
-.Lx_op_heap_1349:
+    jmp .Lx_op_done_1350
+.Lx_op_heap_1350:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1349:
+.Lx_op_done_1350:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+32]
@@ -22891,8 +22964,8 @@ _bpe:
     add rsp, 112
     pop rbp
     jmp _bpe
+.Lx_end_1343:
 .Lx_end_1342:
-.Lx_end_1341:
     add rsp, 112
     pop rbp
     ret
@@ -22912,15 +22985,15 @@ _best_pair:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1354
+    jz .Lx_op_heap_1355
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1354
-.Lx_op_heap_1354:
+    jmp .Lx_op_done_1355
+.Lx_op_heap_1355:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1354:
+.Lx_op_done_1355:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+32]
@@ -22929,22 +23002,22 @@ _best_pair:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1356
+    jz .Lx_op_heap_1357
     cmp rcx, rax
     setge al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1356
-.Lx_op_heap_1356:
+    jmp .Lx_op_done_1357
+.Lx_op_heap_1357:
     mov rdi, rcx
     mov rsi, rax
     call _rail_ge@PLT
-.Lx_op_done_1356:
+.Lx_op_done_1357:
     cmp rax, 1
-    je .Lx_else_1353
+    je .Lx_else_1354
     mov rax, [rbp+48]
-    jmp .Lx_end_1353
-.Lx_else_1353:
+    jmp .Lx_end_1354
+.Lx_else_1354:
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -22971,15 +23044,15 @@ _best_pair:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1357
+    jz .Lx_op_heap_1358
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1357
-.Lx_op_heap_1357:
+    jmp .Lx_op_done_1358
+.Lx_op_heap_1358:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1357:
+.Lx_op_done_1358:
     sub rsp, 16
     mov [rsp], rax
     mov rsi, [rsp]
@@ -23002,17 +23075,17 @@ _best_pair:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1360
+    jz .Lx_op_heap_1361
     cmp rcx, rax
     setge al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1360
-.Lx_op_heap_1360:
+    jmp .Lx_op_done_1361
+.Lx_op_heap_1361:
     mov rdi, rcx
     mov rsi, rax
     call _rail_ge@PLT
-.Lx_op_done_1360:
+.Lx_op_done_1361:
     sub rsp, 16
     mov [rsp], rax
     mov rcx, [rbp+56]
@@ -23020,17 +23093,17 @@ _best_pair:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1362
+    jz .Lx_op_heap_1363
     cmp rcx, rax
     setl al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1362
-.Lx_op_heap_1362:
+    jmp .Lx_op_done_1363
+.Lx_op_heap_1363:
     mov rdi, rcx
     mov rsi, rax
     call _rail_lt@PLT
-.Lx_op_done_1362:
+.Lx_op_done_1363:
     sub rsp, 16
     mov [rsp], rax
     mov rcx, [rbp+64]
@@ -23038,7 +23111,7 @@ _best_pair:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1364
+    jz .Lx_op_heap_1365
     mov r10, rax
     sar r10, 1
     mov rax, rcx
@@ -23046,12 +23119,12 @@ _best_pair:
     cqo
     idiv r10
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1364
-.Lx_op_heap_1364:
+    jmp .Lx_op_done_1365
+.Lx_op_heap_1365:
     mov rdi, rcx
     mov rsi, rax
     call _rail_div@PLT
-.Lx_op_done_1364:
+.Lx_op_done_1365:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+56]
@@ -23060,17 +23133,17 @@ _best_pair:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1366
+    jz .Lx_op_heap_1367
     cmp rcx, rax
     setl al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1366
-.Lx_op_heap_1366:
+    jmp .Lx_op_done_1367
+.Lx_op_heap_1367:
     mov rdi, rcx
     mov rsi, rax
     call _rail_lt@PLT
-.Lx_op_done_1366:
+.Lx_op_done_1367:
     mov rcx, [rsp]
     add rsp, 16
     or rax, rcx
@@ -23078,7 +23151,7 @@ _best_pair:
     add rsp, 16
     and rax, rcx
     cmp rax, 1
-    je .Lx_else_1359
+    je .Lx_else_1360
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -23093,15 +23166,15 @@ _best_pair:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1369
+    jz .Lx_op_heap_1370
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1369
-.Lx_op_heap_1369:
+    jmp .Lx_op_done_1370
+.Lx_op_heap_1370:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1369:
+.Lx_op_done_1370:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+40]
@@ -23112,7 +23185,7 @@ _best_pair:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1371
+    jz .Lx_op_heap_1372
     mov r10, rax
     sar r10, 1
     mov rax, rcx
@@ -23120,12 +23193,12 @@ _best_pair:
     cqo
     idiv r10
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1371
-.Lx_op_heap_1371:
+    jmp .Lx_op_done_1372
+.Lx_op_heap_1372:
     mov rdi, rcx
     mov rsi, rax
     call _rail_div@PLT
-.Lx_op_done_1371:
+.Lx_op_done_1372:
     sub rsp, 16
     mov [rsp], rax
     mov rdi, [rsp+80]
@@ -23138,8 +23211,8 @@ _best_pair:
     add rsp, 128
     pop rbp
     jmp _best_pair
-    jmp .Lx_end_1359
-.Lx_else_1359:
+    jmp .Lx_end_1360
+.Lx_else_1360:
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -23154,15 +23227,15 @@ _best_pair:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1373
+    jz .Lx_op_heap_1374
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1373
-.Lx_op_heap_1373:
+    jmp .Lx_op_done_1374
+.Lx_op_heap_1374:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1373:
+.Lx_op_done_1374:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+48]
@@ -23181,8 +23254,8 @@ _best_pair:
     add rsp, 128
     pop rbp
     jmp _best_pair
-.Lx_end_1359:
-.Lx_end_1353:
+.Lx_end_1360:
+.Lx_end_1354:
     add rsp, 128
     pop rbp
     ret
@@ -23208,10 +23281,10 @@ _shift_left:
     movzx rax, al
     lea rax, [rax*2+1]
     cmp rax, 1
-    je .Lx_else_1375
+    je .Lx_else_1376
     mov rax, 1
-    jmp .Lx_end_1375
-.Lx_else_1375:
+    jmp .Lx_end_1376
+.Lx_else_1376:
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -23266,7 +23339,7 @@ _shift_left:
     add rsp, 80
     pop rbp
     jmp _shift_left
-.Lx_end_1375:
+.Lx_end_1376:
     add rsp, 80
     pop rbp
     ret
@@ -23285,15 +23358,15 @@ _encode_pre:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1383
+    jz .Lx_op_heap_1384
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1383
-.Lx_op_heap_1383:
+    jmp .Lx_op_done_1384
+.Lx_op_heap_1384:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1383:
+.Lx_op_done_1384:
     mov [rbp+56], rax
     mov rax, [rbp+56]
     sub rsp, 16
@@ -23388,22 +23461,22 @@ _fill_bytes:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1386
+    jz .Lx_op_heap_1387
     cmp rcx, rax
     setge al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1386
-.Lx_op_heap_1386:
+    jmp .Lx_op_done_1387
+.Lx_op_heap_1387:
     mov rdi, rcx
     mov rsi, rax
     call _rail_ge@PLT
-.Lx_op_done_1386:
+.Lx_op_done_1387:
     cmp rax, 1
-    je .Lx_else_1385
+    je .Lx_else_1386
     mov rax, 1
-    jmp .Lx_end_1385
-.Lx_else_1385:
+    jmp .Lx_end_1386
+.Lx_else_1386:
     mov rax, [rbp+40]
     sub rsp, 16
     mov [rsp], rax
@@ -23421,15 +23494,15 @@ _fill_bytes:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1388
+    jz .Lx_op_heap_1389
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1388
-.Lx_op_heap_1388:
+    jmp .Lx_op_done_1389
+.Lx_op_heap_1389:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1388:
+.Lx_op_done_1389:
     sub rsp, 16
     mov [rsp], rax
     mov rdi, [rsp+16]
@@ -23472,15 +23545,15 @@ _fill_bytes:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1390
+    jz .Lx_op_heap_1391
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1390
-.Lx_op_heap_1390:
+    jmp .Lx_op_done_1391
+.Lx_op_heap_1391:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1390:
+.Lx_op_done_1391:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+56]
@@ -23496,7 +23569,7 @@ _fill_bytes:
     add rsp, 128
     pop rbp
     jmp _fill_bytes
-.Lx_end_1385:
+.Lx_end_1386:
     add rsp, 128
     pop rbp
     ret
@@ -23514,22 +23587,22 @@ _push_ids:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1393
+    jz .Lx_op_heap_1394
     cmp rcx, rax
     setge al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1393
-.Lx_op_heap_1393:
+    jmp .Lx_op_done_1394
+.Lx_op_heap_1394:
     mov rdi, rcx
     mov rsi, rax
     call _rail_ge@PLT
-.Lx_op_done_1393:
+.Lx_op_done_1394:
     cmp rax, 1
-    je .Lx_else_1392
+    je .Lx_else_1393
     mov rax, [rbp+40]
-    jmp .Lx_end_1392
-.Lx_else_1392:
+    jmp .Lx_end_1393
+.Lx_else_1393:
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -23538,15 +23611,15 @@ _push_ids:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1395
+    jz .Lx_op_heap_1396
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1395
-.Lx_op_heap_1395:
+    jmp .Lx_op_done_1396
+.Lx_op_heap_1396:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1395:
+.Lx_op_done_1396:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+32]
@@ -23585,7 +23658,7 @@ _push_ids:
     add rsp, 112
     pop rbp
     jmp _push_ids
-.Lx_end_1392:
+.Lx_end_1393:
     add rsp, 112
     pop rbp
     ret
@@ -23604,22 +23677,22 @@ _encode_seg:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1398
+    jz .Lx_op_heap_1399
     cmp rcx, rax
     setge al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1398
-.Lx_op_heap_1398:
+    jmp .Lx_op_done_1399
+.Lx_op_heap_1399:
     mov rdi, rcx
     mov rsi, rax
     call _rail_ge@PLT
-.Lx_op_done_1398:
+.Lx_op_done_1399:
     cmp rax, 1
-    je .Lx_else_1397
+    je .Lx_else_1398
     mov rax, [rbp+48]
-    jmp .Lx_end_1397
-.Lx_else_1397:
+    jmp .Lx_end_1398
+.Lx_else_1398:
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -23644,37 +23717,37 @@ _encode_seg:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1401
+    jz .Lx_op_heap_1402
     cmp rcx, rax
     setle al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1401
-.Lx_op_heap_1401:
+    jmp .Lx_op_done_1402
+.Lx_op_heap_1402:
     mov rdi, rcx
     mov rsi, rax
     call _rail_le@PLT
-.Lx_op_done_1401:
+.Lx_op_done_1402:
     cmp rax, 1
-    je .Lx_else_1400
+    je .Lx_else_1401
     mov rcx, [rbp+32]
     mov rax, 3
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1403
+    jz .Lx_op_heap_1404
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1403
-.Lx_op_heap_1403:
+    jmp .Lx_op_done_1404
+.Lx_op_heap_1404:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1403:
-    jmp .Lx_end_1400
-.Lx_else_1400:
+.Lx_op_done_1404:
+    jmp .Lx_end_1401
+.Lx_else_1401:
     mov rax, [rbp+56]
-.Lx_end_1400:
+.Lx_end_1401:
     mov [rbp+64], rax
     mov rax, [rbp+16]
     sub rsp, 16
@@ -23721,7 +23794,7 @@ _encode_seg:
     add rsp, 160
     pop rbp
     jmp _encode_seg
-.Lx_end_1397:
+.Lx_end_1398:
     add rsp, 160
     pop rbp
     ret
@@ -23792,22 +23865,22 @@ _special_go:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1406
+    jz .Lx_op_heap_1407
     cmp rcx, rax
     setge al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1406
-.Lx_op_heap_1406:
+    jmp .Lx_op_done_1407
+.Lx_op_heap_1407:
     mov rdi, rcx
     mov rsi, rax
     call _rail_ge@PLT
-.Lx_op_done_1406:
+.Lx_op_done_1407:
     cmp rax, 1
-    je .Lx_else_1405
+    je .Lx_else_1406
     lea rax, [rip+_rail_nil]
-    jmp .Lx_end_1405
-.Lx_else_1405:
+    jmp .Lx_end_1406
+.Lx_else_1406:
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -23837,15 +23910,15 @@ _special_go:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1409
+    jz .Lx_op_heap_1410
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1409
-.Lx_op_heap_1409:
+    jmp .Lx_op_done_1410
+.Lx_op_heap_1410:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1409:
+.Lx_op_done_1410:
     sub rsp, 16
     mov [rsp], rax
     mov rsi, [rsp]
@@ -23868,15 +23941,15 @@ _special_go:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1412
+    jz .Lx_op_heap_1413
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1412
-.Lx_op_heap_1412:
+    jmp .Lx_op_done_1413
+.Lx_op_heap_1413:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1412:
+.Lx_op_done_1413:
     sub rsp, 16
     mov [rsp], rax
     mov rcx, [rbp+80]
@@ -23884,37 +23957,15 @@ _special_go:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1414
+    jz .Lx_op_heap_1415
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1414
-.Lx_op_heap_1414:
+    jmp .Lx_op_done_1415
+.Lx_op_heap_1415:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1414:
-    sub rsp, 16
-    mov [rsp], rax
-    mov rax, 17
-    mov rcx, [rsp]
-    add rsp, 16
-    mov r10, rcx
-    and r10, rax
-    test r10, 1
-    jz .Lx_op_heap_1416
-    mov r10, rax
-    sar r10, 1
-    mov rax, rcx
-    sar rax, 1
-    cqo
-    idiv r10
-    lea rax, [rax*2+1]
-    jmp .Lx_op_done_1416
-.Lx_op_heap_1416:
-    mov rdi, rcx
-    mov rsi, rax
-    call _rail_div@PLT
-.Lx_op_done_1416:
+.Lx_op_done_1415:
     sub rsp, 16
     mov [rsp], rax
     mov rax, 17
@@ -23924,45 +23975,67 @@ _special_go:
     and r10, rax
     test r10, 1
     jz .Lx_op_heap_1417
-    sar rcx, 1
+    mov r10, rax
+    sar r10, 1
+    mov rax, rcx
     sar rax, 1
-    imul rax, rcx
+    cqo
+    idiv r10
     lea rax, [rax*2+1]
     jmp .Lx_op_done_1417
 .Lx_op_heap_1417:
     mov rdi, rcx
     mov rsi, rax
-    call _rail_mul@PLT
+    call _rail_div@PLT
 .Lx_op_done_1417:
+    sub rsp, 16
+    mov [rsp], rax
+    mov rax, 17
     mov rcx, [rsp]
     add rsp, 16
     mov r10, rcx
     and r10, rax
     test r10, 1
     jz .Lx_op_heap_1418
-    add rax, rcx
-    dec rax
+    sar rcx, 1
+    sar rax, 1
+    imul rax, rcx
+    lea rax, [rax*2+1]
     jmp .Lx_op_done_1418
 .Lx_op_heap_1418:
     mov rdi, rcx
     mov rsi, rax
-    call _rail_add@PLT
+    call _rail_mul@PLT
 .Lx_op_done_1418:
+    mov rcx, [rsp]
+    add rsp, 16
+    mov r10, rcx
+    and r10, rax
+    test r10, 1
+    jz .Lx_op_heap_1419
+    add rax, rcx
+    dec rax
+    jmp .Lx_op_done_1419
+.Lx_op_heap_1419:
+    mov rdi, rcx
+    mov rsi, rax
+    call _rail_add@PLT
+.Lx_op_done_1419:
     mov [rbp+88], rax
     mov rcx, [rbp+32]
     mov rax, [rbp+80]
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1420
+    jz .Lx_op_heap_1421
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1420
-.Lx_op_heap_1420:
+    jmp .Lx_op_done_1421
+.Lx_op_heap_1421:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1420:
+.Lx_op_done_1421:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+40]
@@ -23971,17 +24044,17 @@ _special_go:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1422
+    jz .Lx_op_heap_1423
     cmp rcx, rax
     setle al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1422
-.Lx_op_heap_1422:
+    jmp .Lx_op_done_1423
+.Lx_op_heap_1423:
     mov rdi, rcx
     mov rsi, rax
     call _rail_le@PLT
-.Lx_op_done_1422:
+.Lx_op_done_1423:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+16]
@@ -23998,15 +24071,15 @@ _special_go:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1423
+    jz .Lx_op_heap_1424
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1423
-.Lx_op_heap_1423:
+    jmp .Lx_op_done_1424
+.Lx_op_heap_1424:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1423:
+.Lx_op_done_1424:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+80]
@@ -24031,7 +24104,7 @@ _special_go:
     add rsp, 16
     and rax, rcx
     cmp rax, 1
-    je .Lx_else_1419
+    je .Lx_else_1420
     lea rax, [rip+_rail_nil]
     sub rsp, 16
     mov [rsp], rax
@@ -24047,8 +24120,8 @@ _special_go:
     mov rsi, [rsp]
     add rsp, 16
     call _rail_cons
-    jmp .Lx_end_1419
-.Lx_else_1419:
+    jmp .Lx_end_1420
+.Lx_else_1420:
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -24069,15 +24142,15 @@ _special_go:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1427
+    jz .Lx_op_heap_1428
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1427
-.Lx_op_heap_1427:
+    jmp .Lx_op_done_1428
+.Lx_op_heap_1428:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1427:
+.Lx_op_done_1428:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+64]
@@ -24095,8 +24168,8 @@ _special_go:
     add rsp, 192
     pop rbp
     jmp _special_go
-.Lx_end_1419:
-.Lx_end_1405:
+.Lx_end_1420:
+.Lx_end_1406:
     add rsp, 192
     pop rbp
     ret
@@ -24116,10 +24189,10 @@ _bytes_equal:
     mov rsi, rax
     call _rail_eq@PLT
     cmp rax, 1
-    je .Lx_else_1429
+    je .Lx_else_1430
     mov rax, 3
-    jmp .Lx_end_1429
-.Lx_else_1429:
+    jmp .Lx_end_1430
+.Lx_else_1430:
     mov rax, [rbp+24]
     sub rsp, 16
     mov [rsp], rax
@@ -24148,10 +24221,10 @@ _bytes_equal:
     mov rsi, rax
     call _rail_ne@PLT
     cmp rax, 1
-    je .Lx_else_1432
+    je .Lx_else_1433
     mov rax, 1
-    jmp .Lx_end_1432
-.Lx_else_1432:
+    jmp .Lx_end_1433
+.Lx_else_1433:
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -24163,15 +24236,15 @@ _bytes_equal:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1434
+    jz .Lx_op_heap_1435
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1434
-.Lx_op_heap_1434:
+    jmp .Lx_op_done_1435
+.Lx_op_heap_1435:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1434:
+.Lx_op_done_1435:
     sub rsp, 16
     mov [rsp], rax
     mov rcx, [rbp+40]
@@ -24179,15 +24252,15 @@ _bytes_equal:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1436
+    jz .Lx_op_heap_1437
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1436
-.Lx_op_heap_1436:
+    jmp .Lx_op_done_1437
+.Lx_op_heap_1437:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1436:
+.Lx_op_done_1437:
     sub rsp, 16
     mov [rsp], rax
     mov rcx, [rbp+48]
@@ -24195,15 +24268,15 @@ _bytes_equal:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1438
+    jz .Lx_op_heap_1439
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1438
-.Lx_op_heap_1438:
+    jmp .Lx_op_done_1439
+.Lx_op_heap_1439:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1438:
+.Lx_op_done_1439:
     sub rsp, 16
     mov [rsp], rax
     mov rdi, [rsp+64]
@@ -24215,8 +24288,8 @@ _bytes_equal:
     add rsp, 112
     pop rbp
     jmp _bytes_equal
-.Lx_end_1432:
-.Lx_end_1429:
+.Lx_end_1433:
+.Lx_end_1430:
     add rsp, 112
     pop rbp
     ret
@@ -24284,19 +24357,19 @@ _encode_text:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1441
+    jz .Lx_op_heap_1442
     cmp rcx, rax
     setge al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1441
-.Lx_op_heap_1441:
+    jmp .Lx_op_done_1442
+.Lx_op_heap_1442:
     mov rdi, rcx
     mov rsi, rax
     call _rail_ge@PLT
-.Lx_op_done_1441:
+.Lx_op_done_1442:
     cmp rax, 1
-    je .Lx_else_1440
+    je .Lx_else_1441
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -24321,8 +24394,8 @@ _encode_text:
     add rsp, 224
     pop rbp
     jmp _encode_seg
-    jmp .Lx_end_1440
-.Lx_else_1440:
+    jmp .Lx_end_1441
+.Lx_else_1441:
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -24352,7 +24425,7 @@ _encode_text:
     mov rsi, rax
     call _rail_eq@PLT
     cmp rax, 1
-    je .Lx_else_1443
+    je .Lx_else_1444
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -24367,15 +24440,15 @@ _encode_text:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1445
+    jz .Lx_op_heap_1446
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1445
-.Lx_op_heap_1445:
+    jmp .Lx_op_done_1446
+.Lx_op_heap_1446:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1445:
+.Lx_op_done_1446:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+48]
@@ -24394,41 +24467,12 @@ _encode_text:
     add rsp, 224
     pop rbp
     jmp _encode_text
-    jmp .Lx_end_1443
-.Lx_else_1443:
+    jmp .Lx_end_1444
+.Lx_else_1444:
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+24]
-    sub rsp, 16
-    mov [rsp], rax
-    mov rax, [rbp+40]
-    sub rsp, 16
-    mov [rsp], rax
-    mov rax, [rbp+64]
-    sub rsp, 16
-    mov [rsp], rax
-    mov rax, 3
-    sub rsp, 16
-    mov [rsp], rax
-    mov rdi, [rsp+16]
-    mov rsi, [rsp+0]
-    add rsp, 32
-    call _at
-    mov rcx, [rsp]
-    add rsp, 16
-    mov r10, rcx
-    and r10, rax
-    test r10, 1
-    jz .Lx_op_heap_1447
-    add rax, rcx
-    dec rax
-    jmp .Lx_op_done_1447
-.Lx_op_heap_1447:
-    mov rdi, rcx
-    mov rsi, rax
-    call _rail_add@PLT
-.Lx_op_done_1447:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+40]
@@ -24458,6 +24502,35 @@ _encode_text:
     mov rsi, rax
     call _rail_add@PLT
 .Lx_op_done_1448:
+    sub rsp, 16
+    mov [rsp], rax
+    mov rax, [rbp+40]
+    sub rsp, 16
+    mov [rsp], rax
+    mov rax, [rbp+64]
+    sub rsp, 16
+    mov [rsp], rax
+    mov rax, 3
+    sub rsp, 16
+    mov [rsp], rax
+    mov rdi, [rsp+16]
+    mov rsi, [rsp+0]
+    add rsp, 32
+    call _at
+    mov rcx, [rsp]
+    add rsp, 16
+    mov r10, rcx
+    and r10, rax
+    test r10, 1
+    jz .Lx_op_heap_1449
+    add rax, rcx
+    dec rax
+    jmp .Lx_op_done_1449
+.Lx_op_heap_1449:
+    mov rdi, rcx
+    mov rsi, rax
+    call _rail_add@PLT
+.Lx_op_done_1449:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+48]
@@ -24516,8 +24589,8 @@ _encode_text:
     add rsp, 224
     pop rbp
     jmp _encode_text
-.Lx_end_1443:
-.Lx_end_1440:
+.Lx_end_1444:
+.Lx_end_1441:
     add rsp, 224
     pop rbp
     ret
@@ -24538,10 +24611,10 @@ _reverse_ids:
     mov rsi, rax
     call _rail_eq@PLT
     cmp rax, 1
-    je .Lx_else_1449
+    je .Lx_else_1450
     mov rax, [rbp+24]
-    jmp .Lx_end_1449
-.Lx_else_1449:
+    jmp .Lx_end_1450
+.Lx_else_1450:
     mov rax, [rbp+16]
     mov rdi, rax
     call _rail_tail
@@ -24568,7 +24641,7 @@ _reverse_ids:
     add rsp, 80
     pop rbp
     jmp _reverse_ids
-.Lx_end_1449:
+.Lx_end_1450:
     add rsp, 80
     pop rbp
     ret
@@ -24600,15 +24673,15 @@ _decode_id:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1451
+    jz .Lx_op_heap_1452
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1451
-.Lx_op_heap_1451:
+    jmp .Lx_op_done_1452
+.Lx_op_heap_1452:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1451:
+.Lx_op_done_1452:
     sub rsp, 16
     mov [rsp], rax
     mov rdi, [rsp+16]
@@ -24630,15 +24703,15 @@ _decode_id:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1453
+    jz .Lx_op_heap_1454
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1453
-.Lx_op_heap_1453:
+    jmp .Lx_op_done_1454
+.Lx_op_heap_1454:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1453:
+.Lx_op_done_1454:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+32]
@@ -24652,15 +24725,15 @@ _decode_id:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1454
+    jz .Lx_op_heap_1455
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1454
-.Lx_op_heap_1454:
+    jmp .Lx_op_done_1455
+.Lx_op_heap_1455:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1454:
+.Lx_op_done_1455:
     sub rsp, 16
     mov [rsp], rax
     mov rdi, [rsp+64]
@@ -24691,10 +24764,10 @@ _copy_bytes:
     mov rsi, rax
     call _rail_eq@PLT
     cmp rax, 1
-    je .Lx_else_1456
+    je .Lx_else_1457
     mov rax, [rbp+40]
-    jmp .Lx_end_1456
-.Lx_else_1456:
+    jmp .Lx_end_1457
+.Lx_else_1457:
     mov rax, [rbp+32]
     sub rsp, 16
     mov [rsp], rax
@@ -24727,15 +24800,15 @@ _copy_bytes:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1459
+    jz .Lx_op_heap_1460
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1459
-.Lx_op_heap_1459:
+    jmp .Lx_op_done_1460
+.Lx_op_heap_1460:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1459:
+.Lx_op_done_1460:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+32]
@@ -24746,15 +24819,15 @@ _copy_bytes:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1461
+    jz .Lx_op_heap_1462
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1461
-.Lx_op_heap_1461:
+    jmp .Lx_op_done_1462
+.Lx_op_heap_1462:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1461:
+.Lx_op_done_1462:
     sub rsp, 16
     mov [rsp], rax
     mov rcx, [rbp+48]
@@ -24762,15 +24835,15 @@ _copy_bytes:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1463
+    jz .Lx_op_heap_1464
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1463
-.Lx_op_heap_1463:
+    jmp .Lx_op_done_1464
+.Lx_op_heap_1464:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1463:
+.Lx_op_done_1464:
     sub rsp, 16
     mov [rsp], rax
     mov rdi, [rsp+64]
@@ -24782,7 +24855,7 @@ _copy_bytes:
     add rsp, 112
     pop rbp
     jmp _copy_bytes
-.Lx_end_1456:
+.Lx_end_1457:
     add rsp, 112
     pop rbp
     ret
@@ -24818,19 +24891,19 @@ _read_bytes:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1467
+    jz .Lx_op_heap_1468
     cmp rcx, rax
     setl al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1467
-.Lx_op_heap_1467:
+    jmp .Lx_op_done_1468
+.Lx_op_heap_1468:
     mov rdi, rcx
     mov rsi, rax
     call _rail_lt@PLT
-.Lx_op_done_1467:
+.Lx_op_done_1468:
     cmp rax, 1
-    je .Lx_else_1466
+    je .Lx_else_1467
     lea rax, [rip+_rail_nil]
     sub rsp, 16
     mov [rsp], rax
@@ -24841,13 +24914,13 @@ _read_bytes:
     call _rail_cons
     sub rsp, 16
     mov [rsp], rax
-    jmp .Lx_after_1469
+    jmp .Lx_after_1470
     .p2align 3
-.Lx_str_1469:
+.Lx_str_1470:
     .asciz "FAIL: cannot open "
     .p2align 3
-.Lx_after_1469:
-    lea rax, [rip+.Lx_str_1469]
+.Lx_after_1470:
+    lea rax, [rip+.Lx_str_1470]
     mov rdi, rax
     mov rsi, [rsp]
     add rsp, 16
@@ -24871,10 +24944,10 @@ _read_bytes:
     cmovnz rdi, r10
     call exit@PLT
     lea rax, [rax*2+1]
-    jmp .Lx_end_1466
-.Lx_else_1466:
+    jmp .Lx_end_1467
+.Lx_else_1467:
     mov rax, 1
-.Lx_end_1466:
+.Lx_end_1467:
     mov [rbp+32], rax
     mov rax, [rbp+24]
     sub rsp, 16
@@ -24911,15 +24984,15 @@ _read_bytes:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1472
+    jz .Lx_op_heap_1473
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1472
-.Lx_op_heap_1472:
+    jmp .Lx_op_done_1473
+.Lx_op_heap_1473:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1472:
+.Lx_op_done_1473:
     mov rdi, rax
     call _rail_rc_alloc
     mov [rbp+48], rax
@@ -24968,14 +25041,14 @@ _read_bytes:
     mov rsi, rax
     call _rail_ne@PLT
     cmp rax, 1
-    je .Lx_else_1475
-    jmp .Lx_after_1478
+    je .Lx_else_1476
+    jmp .Lx_after_1479
     .p2align 3
-.Lx_str_1478:
+.Lx_str_1479:
     .asciz "FAIL: short read"
     .p2align 3
-.Lx_after_1478:
-    lea rax, [rip+.Lx_str_1478]
+.Lx_after_1479:
+    lea rax, [rip+.Lx_str_1479]
     mov rdi, rax
     call _rail_print
     mov [rbp+64], rax
@@ -24990,10 +25063,10 @@ _read_bytes:
     cmovnz rdi, r10
     call exit@PLT
     lea rax, [rax*2+1]
-    jmp .Lx_end_1475
-.Lx_else_1475:
+    jmp .Lx_end_1476
+.Lx_else_1476:
     mov rax, 1
-.Lx_end_1475:
+.Lx_end_1476:
     mov [rbp+64], rax
     mov rax, [rbp+24]
     sub rsp, 16
@@ -25066,17 +25139,17 @@ _zhalf:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1481
+    jz .Lx_op_heap_1482
     sar rcx, 1
     sar rax, 1
     imul rax, rcx
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1481
-.Lx_op_heap_1481:
+    jmp .Lx_op_done_1482
+.Lx_op_heap_1482:
     mov rdi, rcx
     mov rsi, rax
     call _rail_mul@PLT
-.Lx_op_done_1481:
+.Lx_op_done_1482:
     add rsp, 48
     pop rbp
     ret
@@ -25094,17 +25167,17 @@ _ztop1:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1482
+    jz .Lx_op_heap_1483
     sar rcx, 1
     sar rax, 1
     imul rax, rcx
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1482
-.Lx_op_heap_1482:
+    jmp .Lx_op_done_1483
+.Lx_op_heap_1483:
     mov rdi, rcx
     mov rsi, rax
     call _rail_mul@PLT
-.Lx_op_done_1482:
+.Lx_op_done_1483:
     sub rsp, 16
     mov [rsp], rax
     mov rax, 3
@@ -25113,15 +25186,15 @@ _ztop1:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1483
+    jz .Lx_op_heap_1484
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1483
-.Lx_op_heap_1483:
+    jmp .Lx_op_done_1484
+.Lx_op_heap_1484:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1483:
+.Lx_op_done_1484:
     add rsp, 48
     pop rbp
     ret
@@ -25150,13 +25223,13 @@ _zfail:
     call _rail_cons
     sub rsp, 16
     mov [rsp], rax
-    jmp .Lx_after_1484
+    jmp .Lx_after_1485
     .p2align 3
-.Lx_str_1484:
+.Lx_str_1485:
     .asciz "FAIL: "
     .p2align 3
-.Lx_after_1484:
-    lea rax, [rip+.Lx_str_1484]
+.Lx_after_1485:
+    lea rax, [rip+.Lx_str_1485]
     mov rdi, rax
     mov rsi, [rsp]
     add rsp, 16
@@ -25215,19 +25288,19 @@ _map_file:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1488
+    jz .Lx_op_heap_1489
     cmp rcx, rax
     setl al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1488
-.Lx_op_heap_1488:
+    jmp .Lx_op_done_1489
+.Lx_op_heap_1489:
     mov rdi, rcx
     mov rsi, rax
     call _rail_lt@PLT
-.Lx_op_done_1488:
+.Lx_op_done_1489:
     cmp rax, 1
-    je .Lx_else_1487
+    je .Lx_else_1488
     lea rax, [rip+_rail_nil]
     sub rsp, 16
     mov [rsp], rax
@@ -25238,13 +25311,13 @@ _map_file:
     call _rail_cons
     sub rsp, 16
     mov [rsp], rax
-    jmp .Lx_after_1490
+    jmp .Lx_after_1491
     .p2align 3
-.Lx_str_1490:
+.Lx_str_1491:
     .asciz "cannot open "
     .p2align 3
-.Lx_after_1490:
-    lea rax, [rip+.Lx_str_1490]
+.Lx_after_1491:
+    lea rax, [rip+.Lx_str_1491]
     mov rdi, rax
     mov rsi, [rsp]
     add rsp, 16
@@ -25256,10 +25329,10 @@ _map_file:
     call _rail_cat
     mov rdi, rax
     call _zfail
-    jmp .Lx_end_1487
-.Lx_else_1487:
+    jmp .Lx_end_1488
+.Lx_else_1488:
     mov rax, 1
-.Lx_end_1487:
+.Lx_end_1488:
     mov [rbp+32], rax
     mov rax, [rbp+24]
     sub rsp, 16
@@ -25396,36 +25469,36 @@ _z_fill:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1495
+    jz .Lx_op_heap_1496
     cmp rcx, rax
     setge al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1495
-.Lx_op_heap_1495:
+    jmp .Lx_op_done_1496
+.Lx_op_heap_1496:
     mov rdi, rcx
     mov rsi, rax
     call _rail_ge@PLT
-.Lx_op_done_1495:
+.Lx_op_done_1496:
     cmp rax, 1
-    je .Lx_else_1494
+    je .Lx_else_1495
     mov rax, [rbp+48]
-    jmp .Lx_end_1494
-.Lx_else_1494:
+    jmp .Lx_end_1495
+.Lx_else_1495:
     mov rcx, [rbp+48]
     mov rax, 3
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1496
+    jz .Lx_op_heap_1497
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1496
-.Lx_op_heap_1496:
+    jmp .Lx_op_done_1497
+.Lx_op_heap_1497:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1496:
+.Lx_op_done_1497:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+16]
@@ -25446,39 +25519,21 @@ _z_fill:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1498
+    jz .Lx_op_heap_1499
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1498
-.Lx_op_heap_1498:
+    jmp .Lx_op_done_1499
+.Lx_op_heap_1499:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1498:
+.Lx_op_done_1499:
     mov rdi, rax
     call _fx_quant
     mov rdi, rax
     call _fx_exp
     mov rcx, [rsp]
     add rsp, 16
-    mov r10, rcx
-    and r10, rax
-    test r10, 1
-    jz .Lx_op_heap_1499
-    add rax, rcx
-    dec rax
-    jmp .Lx_op_done_1499
-.Lx_op_heap_1499:
-    mov rdi, rcx
-    mov rsi, rax
-    call _rail_add@PLT
-.Lx_op_done_1499:
-    mov [rbp+56], rax
-    mov rax, [rbp+32]
-    sub rsp, 16
-    mov [rsp], rax
-    mov rcx, [rbp+40]
-    mov rax, 3
     mov r10, rcx
     and r10, rax
     test r10, 1
@@ -25491,6 +25546,24 @@ _z_fill:
     mov rsi, rax
     call _rail_add@PLT
 .Lx_op_done_1500:
+    mov [rbp+56], rax
+    mov rax, [rbp+32]
+    sub rsp, 16
+    mov [rsp], rax
+    mov rcx, [rbp+40]
+    mov rax, 3
+    mov r10, rcx
+    and r10, rax
+    test r10, 1
+    jz .Lx_op_heap_1501
+    add rax, rcx
+    dec rax
+    jmp .Lx_op_done_1501
+.Lx_op_heap_1501:
+    mov rdi, rcx
+    mov rsi, rax
+    call _rail_add@PLT
+.Lx_op_done_1501:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+56]
@@ -25521,15 +25594,15 @@ _z_fill:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1502
+    jz .Lx_op_heap_1503
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1502
-.Lx_op_heap_1502:
+    jmp .Lx_op_done_1503
+.Lx_op_heap_1503:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1502:
+.Lx_op_done_1503:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+56]
@@ -25544,7 +25617,7 @@ _z_fill:
     add rsp, 112
     pop rbp
     jmp _z_fill
-.Lx_end_1494:
+.Lx_end_1495:
     add rsp, 112
     pop rbp
     ret
@@ -25569,17 +25642,17 @@ _z_key:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1504
+    jz .Lx_op_heap_1505
     sar rcx, 1
     sar rax, 1
     imul rax, rcx
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1504
-.Lx_op_heap_1504:
+    jmp .Lx_op_done_1505
+.Lx_op_heap_1505:
     mov rdi, rcx
     mov rsi, rax
     call _rail_mul@PLT
-.Lx_op_done_1504:
+.Lx_op_done_1505:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+24]
@@ -25623,17 +25696,17 @@ _z_key:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1506
+    jz .Lx_op_heap_1507
     sar rcx, 1
     sar rax, 1
     imul rax, rcx
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1506
-.Lx_op_heap_1506:
+    jmp .Lx_op_done_1507
+.Lx_op_heap_1507:
     mov rdi, rcx
     mov rsi, rax
     call _rail_mul@PLT
-.Lx_op_done_1506:
+.Lx_op_done_1507:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+24]
@@ -25651,15 +25724,15 @@ _z_key:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1507
+    jz .Lx_op_heap_1508
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1507
-.Lx_op_heap_1507:
+    jmp .Lx_op_done_1508
+.Lx_op_heap_1508:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1507:
+.Lx_op_done_1508:
     sub rsp, 16
     mov [rsp], rax
     mov rax, 513
@@ -25668,17 +25741,17 @@ _z_key:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1508
+    jz .Lx_op_heap_1509
     sar rcx, 1
     sar rax, 1
     imul rax, rcx
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1508
-.Lx_op_heap_1508:
+    jmp .Lx_op_done_1509
+.Lx_op_heap_1509:
     mov rdi, rcx
     mov rsi, rax
     call _rail_mul@PLT
-.Lx_op_done_1508:
+.Lx_op_done_1509:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+24]
@@ -25696,15 +25769,15 @@ _z_key:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1509
+    jz .Lx_op_heap_1510
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1509
-.Lx_op_heap_1509:
+    jmp .Lx_op_done_1510
+.Lx_op_heap_1510:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1509:
+.Lx_op_done_1510:
     sub rsp, 16
     mov [rsp], rax
     mov rax, 513
@@ -25713,17 +25786,17 @@ _z_key:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1510
+    jz .Lx_op_heap_1511
     sar rcx, 1
     sar rax, 1
     imul rax, rcx
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1510
-.Lx_op_heap_1510:
+    jmp .Lx_op_done_1511
+.Lx_op_heap_1511:
     mov rdi, rcx
     mov rsi, rax
     call _rail_mul@PLT
-.Lx_op_done_1510:
+.Lx_op_done_1511:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+24]
@@ -25741,15 +25814,15 @@ _z_key:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1511
+    jz .Lx_op_heap_1512
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1511
-.Lx_op_heap_1511:
+    jmp .Lx_op_done_1512
+.Lx_op_heap_1512:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1511:
+.Lx_op_done_1512:
     sub rsp, 16
     mov [rsp], rax
     mov rax, 513
@@ -25758,17 +25831,17 @@ _z_key:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1512
+    jz .Lx_op_heap_1513
     sar rcx, 1
     sar rax, 1
     imul rax, rcx
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1512
-.Lx_op_heap_1512:
+    jmp .Lx_op_done_1513
+.Lx_op_heap_1513:
     mov rdi, rcx
     mov rsi, rax
     call _rail_mul@PLT
-.Lx_op_done_1512:
+.Lx_op_done_1513:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+24]
@@ -25786,15 +25859,15 @@ _z_key:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1513
+    jz .Lx_op_heap_1514
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1513
-.Lx_op_heap_1513:
+    jmp .Lx_op_done_1514
+.Lx_op_heap_1514:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1513:
+.Lx_op_done_1514:
     sub rsp, 16
     mov [rsp], rax
     mov rax, 513
@@ -25803,17 +25876,17 @@ _z_key:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1514
+    jz .Lx_op_heap_1515
     sar rcx, 1
     sar rax, 1
     imul rax, rcx
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1514
-.Lx_op_heap_1514:
+    jmp .Lx_op_done_1515
+.Lx_op_heap_1515:
     mov rdi, rcx
     mov rsi, rax
     call _rail_mul@PLT
-.Lx_op_done_1514:
+.Lx_op_done_1515:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+24]
@@ -25831,15 +25904,15 @@ _z_key:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1515
+    jz .Lx_op_heap_1516
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1515
-.Lx_op_heap_1515:
+    jmp .Lx_op_done_1516
+.Lx_op_heap_1516:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1515:
+.Lx_op_done_1516:
     sub rsp, 16
     mov [rsp], rax
     call _alpha
@@ -25848,7 +25921,7 @@ _z_key:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1516
+    jz .Lx_op_heap_1517
     mov r10, rax
     sar r10, 1
     mov rax, rcx
@@ -25856,12 +25929,12 @@ _z_key:
     cqo
     idiv r10
     lea rax, [rdx*2+1]
-    jmp .Lx_op_done_1516
-.Lx_op_heap_1516:
+    jmp .Lx_op_done_1517
+.Lx_op_heap_1517:
     mov rdi, rcx
     mov rsi, rax
     call _rail_mod@PLT
-.Lx_op_done_1516:
+.Lx_op_done_1517:
     add rsp, 64
     pop rbp
     ret
@@ -25879,19 +25952,19 @@ _z_start:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1518
+    jz .Lx_op_heap_1519
     cmp rcx, rax
     setge al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1518
-.Lx_op_heap_1518:
+    jmp .Lx_op_done_1519
+.Lx_op_heap_1519:
     mov rdi, rcx
     mov rsi, rax
     call _rail_ge@PLT
-.Lx_op_done_1518:
+.Lx_op_done_1519:
     cmp rax, 1
-    je .Lx_else_1517
+    je .Lx_else_1518
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -25905,38 +25978,6 @@ _z_start:
     sar rsi, 1
     add rsi, 2
     mov rax, [rdi+rsi*8]
-    sub rsp, 16
-    mov [rsp], rax
-    mov rax, [rbp+16]
-    sub rsp, 16
-    mov [rsp], rax
-    mov rax, [rbp+24]
-    sub rsp, 16
-    mov [rsp], rax
-    mov rsi, [rsp]
-    add rsp, 16
-    mov rdi, [rsp]
-    add rsp, 16
-    sar rsi, 1
-    add rsi, 2
-    mov rax, [rdi+rsi*8]
-    mov rcx, [rsp]
-    add rsp, 16
-    mov r10, rcx
-    and r10, rax
-    test r10, 1
-    jz .Lx_op_heap_1520
-    sub rcx, rax
-    lea rax, [rcx+1]
-    jmp .Lx_op_done_1520
-.Lx_op_heap_1520:
-    mov rdi, rcx
-    mov rsi, rax
-    call _rail_sub@PLT
-.Lx_op_done_1520:
-    jmp .Lx_end_1517
-.Lx_else_1517:
-    mov rax, [rbp+40]
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+16]
@@ -25966,6 +26007,38 @@ _z_start:
     mov rsi, rax
     call _rail_sub@PLT
 .Lx_op_done_1521:
+    jmp .Lx_end_1518
+.Lx_else_1518:
+    mov rax, [rbp+40]
+    sub rsp, 16
+    mov [rsp], rax
+    mov rax, [rbp+16]
+    sub rsp, 16
+    mov [rsp], rax
+    mov rax, [rbp+24]
+    sub rsp, 16
+    mov [rsp], rax
+    mov rsi, [rsp]
+    add rsp, 16
+    mov rdi, [rsp]
+    add rsp, 16
+    sar rsi, 1
+    add rsi, 2
+    mov rax, [rdi+rsi*8]
+    mov rcx, [rsp]
+    add rsp, 16
+    mov r10, rcx
+    and r10, rax
+    test r10, 1
+    jz .Lx_op_heap_1522
+    sub rcx, rax
+    lea rax, [rcx+1]
+    jmp .Lx_op_done_1522
+.Lx_op_heap_1522:
+    mov rdi, rcx
+    mov rsi, rax
+    call _rail_sub@PLT
+.Lx_op_done_1522:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+16]
@@ -25986,16 +26059,16 @@ _z_start:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1522
+    jz .Lx_op_heap_1523
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1522
-.Lx_op_heap_1522:
+    jmp .Lx_op_done_1523
+.Lx_op_heap_1523:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1522:
-.Lx_end_1517:
+.Lx_op_done_1523:
+.Lx_end_1518:
     add rsp, 64
     pop rbp
     ret
@@ -26013,36 +26086,36 @@ _z_find:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1524
+    jz .Lx_op_heap_1525
     cmp rcx, rax
     setge al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1524
-.Lx_op_heap_1524:
+    jmp .Lx_op_done_1525
+.Lx_op_heap_1525:
     mov rdi, rcx
     mov rsi, rax
     call _rail_ge@PLT
-.Lx_op_done_1524:
+.Lx_op_done_1525:
     cmp rax, 1
-    je .Lx_else_1523
+    je .Lx_else_1524
     mov rax, [rbp+32]
-    jmp .Lx_end_1523
-.Lx_else_1523:
+    jmp .Lx_end_1524
+.Lx_else_1524:
     mov rcx, [rbp+32]
     mov rax, [rbp+40]
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1526
+    jz .Lx_op_heap_1527
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1526
-.Lx_op_heap_1526:
+    jmp .Lx_op_done_1527
+.Lx_op_heap_1527:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1526:
+.Lx_op_done_1527:
     sub rsp, 16
     mov [rsp], rax
     mov rax, 3
@@ -26051,15 +26124,15 @@ _z_find:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1528
+    jz .Lx_op_heap_1529
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1528
-.Lx_op_heap_1528:
+    jmp .Lx_op_done_1529
+.Lx_op_heap_1529:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1528:
+.Lx_op_done_1529:
     sub rsp, 16
     mov [rsp], rax
     mov rax, 5
@@ -26068,7 +26141,7 @@ _z_find:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1529
+    jz .Lx_op_heap_1530
     mov r10, rax
     sar r10, 1
     mov rax, rcx
@@ -26076,12 +26149,12 @@ _z_find:
     cqo
     idiv r10
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1529
-.Lx_op_heap_1529:
+    jmp .Lx_op_done_1530
+.Lx_op_heap_1530:
     mov rdi, rcx
     mov rsi, rax
     call _rail_div@PLT
-.Lx_op_done_1529:
+.Lx_op_done_1530:
     mov [rbp+48], rax
     mov rax, [rbp+16]
     sub rsp, 16
@@ -26104,19 +26177,19 @@ _z_find:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1531
+    jz .Lx_op_heap_1532
     cmp rcx, rax
     setle al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1531
-.Lx_op_heap_1531:
+    jmp .Lx_op_done_1532
+.Lx_op_heap_1532:
     mov rdi, rcx
     mov rsi, rax
     call _rail_le@PLT
-.Lx_op_done_1531:
+.Lx_op_done_1532:
     cmp rax, 1
-    je .Lx_else_1530
+    je .Lx_else_1531
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -26137,8 +26210,8 @@ _z_find:
     add rsp, 112
     pop rbp
     jmp _z_find
-    jmp .Lx_end_1530
-.Lx_else_1530:
+    jmp .Lx_end_1531
+.Lx_else_1531:
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -26153,15 +26226,15 @@ _z_find:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1532
+    jz .Lx_op_heap_1533
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1532
-.Lx_op_heap_1532:
+    jmp .Lx_op_done_1533
+.Lx_op_heap_1533:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1532:
+.Lx_op_done_1533:
     sub rsp, 16
     mov [rsp], rax
     mov rdi, [rsp+48]
@@ -26172,8 +26245,8 @@ _z_find:
     add rsp, 112
     pop rbp
     jmp _z_find
-.Lx_end_1530:
-.Lx_end_1523:
+.Lx_end_1531:
+.Lx_end_1524:
     add rsp, 112
     pop rbp
     ret
@@ -26335,17 +26408,17 @@ _e_bit:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1534
+    jz .Lx_op_heap_1535
     sar rcx, 1
     sar rax, 1
     imul rax, rcx
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1534
-.Lx_op_heap_1534:
+    jmp .Lx_op_done_1535
+.Lx_op_heap_1535:
     mov rdi, rcx
     mov rsi, rax
     call _rail_mul@PLT
-.Lx_op_done_1534:
+.Lx_op_done_1535:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+32]
@@ -26354,15 +26427,15 @@ _e_bit:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1535
+    jz .Lx_op_heap_1536
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1535
-.Lx_op_heap_1535:
+    jmp .Lx_op_done_1536
+.Lx_op_heap_1536:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1535:
+.Lx_op_done_1536:
     mov [rbp+40], rax
     mov rax, [rbp+16]
     sub rsp, 16
@@ -26385,15 +26458,15 @@ _e_bit:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1536
+    jz .Lx_op_heap_1537
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1536
-.Lx_op_heap_1536:
+    jmp .Lx_op_done_1537
+.Lx_op_heap_1537:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1536:
+.Lx_op_done_1537:
     mov [rbp+48], rax
     mov rcx, [rbp+48]
     mov rax, 17
@@ -26401,7 +26474,7 @@ _e_bit:
     mov rsi, rax
     call _rail_eq@PLT
     cmp rax, 1
-    je .Lx_else_1537
+    je .Lx_else_1538
     mov rax, [rbp+24]
     sub rsp, 16
     mov [rsp], rax
@@ -26456,15 +26529,15 @@ _e_bit:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1540
+    jz .Lx_op_heap_1541
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1540
-.Lx_op_heap_1540:
+    jmp .Lx_op_done_1541
+.Lx_op_heap_1541:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1540:
+.Lx_op_done_1541:
     sub rsp, 16
     mov [rsp], rax
     mov rdx, [rsp]
@@ -26517,8 +26590,8 @@ _e_bit:
     add rsi, 2
     mov [rdi+rsi*8], rdx
     mov rax, 1
-    jmp .Lx_end_1537
-.Lx_else_1537:
+    jmp .Lx_end_1538
+.Lx_else_1538:
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -26558,7 +26631,7 @@ _e_bit:
     add rsi, 2
     mov [rdi+rsi*8], rdx
     mov rax, 1
-.Lx_end_1537:
+.Lx_end_1538:
     add rsp, 112
     pop rbp
     ret
@@ -26577,10 +26650,10 @@ _e_pend:
     mov rsi, rax
     call _rail_eq@PLT
     cmp rax, 1
-    je .Lx_else_1541
+    je .Lx_else_1542
     mov rax, 1
-    jmp .Lx_end_1541
-.Lx_else_1541:
+    jmp .Lx_end_1542
+.Lx_else_1542:
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -26610,15 +26683,15 @@ _e_pend:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1544
+    jz .Lx_op_heap_1545
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1544
-.Lx_op_heap_1544:
+    jmp .Lx_op_done_1545
+.Lx_op_heap_1545:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1544:
+.Lx_op_done_1545:
     sub rsp, 16
     mov [rsp], rax
     mov rdi, [rsp+48]
@@ -26629,7 +26702,7 @@ _e_pend:
     add rsp, 96
     pop rbp
     jmp _e_pend
-.Lx_end_1541:
+.Lx_end_1542:
     add rsp, 96
     pop rbp
     ret
@@ -26757,15 +26830,15 @@ _e_code:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1548
+    jz .Lx_op_heap_1549
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1548
-.Lx_op_heap_1548:
+    jmp .Lx_op_done_1549
+.Lx_op_heap_1549:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1548:
+.Lx_op_done_1549:
     sub rsp, 16
     mov [rsp], rax
     mov rax, 3
@@ -26774,15 +26847,15 @@ _e_code:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1549
+    jz .Lx_op_heap_1550
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1549
-.Lx_op_heap_1549:
+    jmp .Lx_op_done_1550
+.Lx_op_heap_1550:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1549:
+.Lx_op_done_1550:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+48]
@@ -26791,7 +26864,7 @@ _e_code:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1550
+    jz .Lx_op_heap_1551
     mov r10, rax
     sar r10, 1
     mov rax, rcx
@@ -26799,12 +26872,12 @@ _e_code:
     cqo
     idiv r10
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1550
-.Lx_op_heap_1550:
+    jmp .Lx_op_done_1551
+.Lx_op_heap_1551:
     mov rdi, rcx
     mov rsi, rax
     call _rail_div@PLT
-.Lx_op_done_1550:
+.Lx_op_done_1551:
     mov [rbp+64], rax
     mov rax, [rbp+16]
     sub rsp, 16
@@ -26823,45 +26896,45 @@ _e_code:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1551
+    jz .Lx_op_heap_1552
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1551
-.Lx_op_heap_1551:
+    jmp .Lx_op_done_1552
+.Lx_op_heap_1552:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1551:
-    mov rcx, [rsp]
-    add rsp, 16
-    mov r10, rcx
-    and r10, rax
-    test r10, 1
-    jz .Lx_op_heap_1553
-    sar rcx, 1
-    sar rax, 1
-    imul rax, rcx
-    lea rax, [rax*2+1]
-    jmp .Lx_op_done_1553
-.Lx_op_heap_1553:
-    mov rdi, rcx
-    mov rsi, rax
-    call _rail_mul@PLT
-.Lx_op_done_1553:
+.Lx_op_done_1552:
     mov rcx, [rsp]
     add rsp, 16
     mov r10, rcx
     and r10, rax
     test r10, 1
     jz .Lx_op_heap_1554
-    add rax, rcx
-    dec rax
+    sar rcx, 1
+    sar rax, 1
+    imul rax, rcx
+    lea rax, [rax*2+1]
     jmp .Lx_op_done_1554
 .Lx_op_heap_1554:
     mov rdi, rcx
     mov rsi, rax
-    call _rail_add@PLT
+    call _rail_mul@PLT
 .Lx_op_done_1554:
+    mov rcx, [rsp]
+    add rsp, 16
+    mov r10, rcx
+    and r10, rax
+    test r10, 1
+    jz .Lx_op_heap_1555
+    add rax, rcx
+    dec rax
+    jmp .Lx_op_done_1555
+.Lx_op_heap_1555:
+    mov rdi, rcx
+    mov rsi, rax
+    call _rail_add@PLT
+.Lx_op_done_1555:
     sub rsp, 16
     mov [rsp], rax
     mov rax, 3
@@ -26870,15 +26943,15 @@ _e_code:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1555
+    jz .Lx_op_heap_1556
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1555
-.Lx_op_heap_1555:
+    jmp .Lx_op_done_1556
+.Lx_op_heap_1556:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1555:
+.Lx_op_done_1556:
     sub rsp, 16
     mov [rsp], rax
     mov rdx, [rsp]
@@ -26906,31 +26979,31 @@ _e_code:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1556
+    jz .Lx_op_heap_1557
     sar rcx, 1
     sar rax, 1
     imul rax, rcx
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1556
-.Lx_op_heap_1556:
+    jmp .Lx_op_done_1557
+.Lx_op_heap_1557:
     mov rdi, rcx
     mov rsi, rax
     call _rail_mul@PLT
-.Lx_op_done_1556:
+.Lx_op_done_1557:
     mov rcx, [rsp]
     add rsp, 16
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1558
+    jz .Lx_op_heap_1559
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1558
-.Lx_op_heap_1558:
+    jmp .Lx_op_done_1559
+.Lx_op_heap_1559:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1558:
+.Lx_op_done_1559:
     sub rsp, 16
     mov [rsp], rax
     mov rdx, [rsp]
@@ -27003,19 +27076,19 @@ _e_norm:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1560
+    jz .Lx_op_heap_1561
     cmp rcx, rax
     setl al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1560
-.Lx_op_heap_1560:
+    jmp .Lx_op_done_1561
+.Lx_op_heap_1561:
     mov rdi, rcx
     mov rsi, rax
     call _rail_lt@PLT
-.Lx_op_done_1560:
+.Lx_op_done_1561:
     cmp rax, 1
-    je .Lx_else_1559
+    je .Lx_else_1560
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -27051,8 +27124,8 @@ _e_norm:
     add rsp, 96
     pop rbp
     jmp _e_shift
-    jmp .Lx_end_1559
-.Lx_else_1559:
+    jmp .Lx_end_1560
+.Lx_else_1560:
     mov rax, [rbp+32]
     sub rsp, 16
     mov [rsp], rax
@@ -27062,19 +27135,19 @@ _e_norm:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1562
+    jz .Lx_op_heap_1563
     cmp rcx, rax
     setge al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1562
-.Lx_op_heap_1562:
+    jmp .Lx_op_done_1563
+.Lx_op_heap_1563:
     mov rdi, rcx
     mov rsi, rax
     call _rail_ge@PLT
-.Lx_op_done_1562:
+.Lx_op_done_1563:
     cmp rax, 1
-    je .Lx_else_1561
+    je .Lx_else_1562
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -27105,26 +27178,6 @@ _e_norm:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1563
-    sub rcx, rax
-    lea rax, [rcx+1]
-    jmp .Lx_op_done_1563
-.Lx_op_heap_1563:
-    mov rdi, rcx
-    mov rsi, rax
-    call _rail_sub@PLT
-.Lx_op_done_1563:
-    sub rsp, 16
-    mov [rsp], rax
-    mov rax, [rbp+40]
-    sub rsp, 16
-    mov [rsp], rax
-    call _zhalf
-    mov rcx, [rsp]
-    add rsp, 16
-    mov r10, rcx
-    and r10, rax
-    test r10, 1
     jz .Lx_op_heap_1564
     sub rcx, rax
     lea rax, [rcx+1]
@@ -27136,6 +27189,26 @@ _e_norm:
 .Lx_op_done_1564:
     sub rsp, 16
     mov [rsp], rax
+    mov rax, [rbp+40]
+    sub rsp, 16
+    mov [rsp], rax
+    call _zhalf
+    mov rcx, [rsp]
+    add rsp, 16
+    mov r10, rcx
+    and r10, rax
+    test r10, 1
+    jz .Lx_op_heap_1565
+    sub rcx, rax
+    lea rax, [rcx+1]
+    jmp .Lx_op_done_1565
+.Lx_op_heap_1565:
+    mov rdi, rcx
+    mov rsi, rax
+    call _rail_sub@PLT
+.Lx_op_done_1565:
+    sub rsp, 16
+    mov [rsp], rax
     mov rdi, [rsp+48]
     mov rsi, [rsp+32]
     mov rdx, [rsp+16]
@@ -27144,8 +27217,8 @@ _e_norm:
     add rsp, 96
     pop rbp
     jmp _e_shift
-    jmp .Lx_end_1561
-.Lx_else_1561:
+    jmp .Lx_end_1562
+.Lx_else_1562:
     mov rax, [rbp+32]
     sub rsp, 16
     mov [rsp], rax
@@ -27155,17 +27228,17 @@ _e_norm:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1566
+    jz .Lx_op_heap_1567
     cmp rcx, rax
     setge al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1566
-.Lx_op_heap_1566:
+    jmp .Lx_op_done_1567
+.Lx_op_heap_1567:
     mov rdi, rcx
     mov rsi, rax
     call _rail_ge@PLT
-.Lx_op_done_1566:
+.Lx_op_done_1567:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+40]
@@ -27180,38 +27253,38 @@ _e_norm:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1567
+    jz .Lx_op_heap_1568
     sar rcx, 1
     sar rax, 1
     imul rax, rcx
-    lea rax, [rax*2+1]
-    jmp .Lx_op_done_1567
-.Lx_op_heap_1567:
-    mov rdi, rcx
-    mov rsi, rax
-    call _rail_mul@PLT
-.Lx_op_done_1567:
-    mov rcx, [rsp]
-    add rsp, 16
-    mov r10, rcx
-    and r10, rax
-    test r10, 1
-    jz .Lx_op_heap_1568
-    cmp rcx, rax
-    setl al
-    movzx rax, al
     lea rax, [rax*2+1]
     jmp .Lx_op_done_1568
 .Lx_op_heap_1568:
     mov rdi, rcx
     mov rsi, rax
-    call _rail_lt@PLT
+    call _rail_mul@PLT
 .Lx_op_done_1568:
+    mov rcx, [rsp]
+    add rsp, 16
+    mov r10, rcx
+    and r10, rax
+    test r10, 1
+    jz .Lx_op_heap_1569
+    cmp rcx, rax
+    setl al
+    movzx rax, al
+    lea rax, [rax*2+1]
+    jmp .Lx_op_done_1569
+.Lx_op_heap_1569:
+    mov rdi, rcx
+    mov rsi, rax
+    call _rail_lt@PLT
+.Lx_op_done_1569:
     mov rcx, [rsp]
     add rsp, 16
     and rax, rcx
     cmp rax, 1
-    je .Lx_else_1565
+    je .Lx_else_1566
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -27239,15 +27312,15 @@ _e_norm:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1570
+    jz .Lx_op_heap_1571
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1570
-.Lx_op_heap_1570:
+    jmp .Lx_op_done_1571
+.Lx_op_heap_1571:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1570:
+.Lx_op_done_1571:
     sub rsp, 16
     mov [rsp], rax
     mov rdx, [rsp]
@@ -27276,26 +27349,6 @@ _e_norm:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1571
-    sub rcx, rax
-    lea rax, [rcx+1]
-    jmp .Lx_op_done_1571
-.Lx_op_heap_1571:
-    mov rdi, rcx
-    mov rsi, rax
-    call _rail_sub@PLT
-.Lx_op_done_1571:
-    sub rsp, 16
-    mov [rsp], rax
-    mov rax, [rbp+40]
-    sub rsp, 16
-    mov [rsp], rax
-    call _zquarter
-    mov rcx, [rsp]
-    add rsp, 16
-    mov r10, rcx
-    and r10, rax
-    test r10, 1
     jz .Lx_op_heap_1572
     sub rcx, rax
     lea rax, [rcx+1]
@@ -27307,6 +27360,26 @@ _e_norm:
 .Lx_op_done_1572:
     sub rsp, 16
     mov [rsp], rax
+    mov rax, [rbp+40]
+    sub rsp, 16
+    mov [rsp], rax
+    call _zquarter
+    mov rcx, [rsp]
+    add rsp, 16
+    mov r10, rcx
+    and r10, rax
+    test r10, 1
+    jz .Lx_op_heap_1573
+    sub rcx, rax
+    lea rax, [rcx+1]
+    jmp .Lx_op_done_1573
+.Lx_op_heap_1573:
+    mov rdi, rcx
+    mov rsi, rax
+    call _rail_sub@PLT
+.Lx_op_done_1573:
+    sub rsp, 16
+    mov [rsp], rax
     mov rdi, [rsp+48]
     mov rsi, [rsp+32]
     mov rdx, [rsp+16]
@@ -27315,12 +27388,12 @@ _e_norm:
     add rsp, 96
     pop rbp
     jmp _e_shift
-    jmp .Lx_end_1565
-.Lx_else_1565:
+    jmp .Lx_end_1566
+.Lx_else_1566:
     mov rax, 1
-.Lx_end_1565:
-.Lx_end_1561:
-.Lx_end_1559:
+.Lx_end_1566:
+.Lx_end_1562:
+.Lx_end_1560:
     add rsp, 96
     pop rbp
     ret
@@ -27344,17 +27417,17 @@ _e_shift:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1573
+    jz .Lx_op_heap_1574
     sar rcx, 1
     sar rax, 1
     imul rax, rcx
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1573
-.Lx_op_heap_1573:
+    jmp .Lx_op_done_1574
+.Lx_op_heap_1574:
     mov rdi, rcx
     mov rsi, rax
     call _rail_mul@PLT
-.Lx_op_done_1573:
+.Lx_op_done_1574:
     sub rsp, 16
     mov [rsp], rax
     mov rdx, [rsp]
@@ -27379,17 +27452,17 @@ _e_shift:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1575
+    jz .Lx_op_heap_1576
     sar rcx, 1
     sar rax, 1
     imul rax, rcx
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1575
-.Lx_op_heap_1575:
+    jmp .Lx_op_done_1576
+.Lx_op_heap_1576:
     mov rdi, rcx
     mov rsi, rax
     call _rail_mul@PLT
-.Lx_op_done_1575:
+.Lx_op_done_1576:
     sub rsp, 16
     mov [rsp], rax
     mov rax, 3
@@ -27398,15 +27471,15 @@ _e_shift:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1577
+    jz .Lx_op_heap_1578
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1577
-.Lx_op_heap_1577:
+    jmp .Lx_op_done_1578
+.Lx_op_heap_1578:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1577:
+.Lx_op_done_1578:
     sub rsp, 16
     mov [rsp], rax
     mov rdx, [rsp]
@@ -27469,15 +27542,15 @@ _e_finish:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1578
+    jz .Lx_op_heap_1579
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1578
-.Lx_op_heap_1578:
+    jmp .Lx_op_done_1579
+.Lx_op_heap_1579:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1578:
+.Lx_op_done_1579:
     sub rsp, 16
     mov [rsp], rax
     mov rdx, [rsp]
@@ -27518,24 +27591,24 @@ _e_finish:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1580
+    jz .Lx_op_heap_1581
     cmp rcx, rax
     setl al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1580
-.Lx_op_heap_1580:
+    jmp .Lx_op_done_1581
+.Lx_op_heap_1581:
     mov rdi, rcx
     mov rsi, rax
     call _rail_lt@PLT
-.Lx_op_done_1580:
+.Lx_op_done_1581:
     cmp rax, 1
-    je .Lx_else_1579
+    je .Lx_else_1580
     mov rax, 1
-    jmp .Lx_end_1579
-.Lx_else_1579:
+    jmp .Lx_end_1580
+.Lx_else_1580:
     mov rax, 3
-.Lx_end_1579:
+.Lx_end_1580:
     sub rsp, 16
     mov [rsp], rax
     mov rdi, [rsp+32]
@@ -27588,7 +27661,7 @@ _e_pad:
     mov rsi, rax
     call _rail_eq@PLT
     cmp rax, 1
-    je .Lx_else_1581
+    je .Lx_else_1582
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -27602,8 +27675,8 @@ _e_pad:
     sar rsi, 1
     add rsi, 2
     mov rax, [rdi+rsi*8]
-    jmp .Lx_end_1581
-.Lx_else_1581:
+    jmp .Lx_end_1582
+.Lx_else_1582:
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -27631,7 +27704,7 @@ _e_pad:
     add rsp, 80
     pop rbp
     jmp _e_pad
-.Lx_end_1581:
+.Lx_end_1582:
     add rsp, 80
     pop rbp
     ret
@@ -27669,15 +27742,15 @@ _d_bit:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1583
+    jz .Lx_op_heap_1584
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1583
-.Lx_op_heap_1583:
+    jmp .Lx_op_done_1584
+.Lx_op_heap_1584:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1583:
+.Lx_op_done_1584:
     sub rsp, 16
     mov [rsp], rax
     mov rdx, [rsp]
@@ -27696,7 +27769,7 @@ _d_bit:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1586
+    jz .Lx_op_heap_1587
     mov r10, rax
     sar r10, 1
     mov rax, rcx
@@ -27704,12 +27777,12 @@ _d_bit:
     cqo
     idiv r10
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1586
-.Lx_op_heap_1586:
+    jmp .Lx_op_done_1587
+.Lx_op_heap_1587:
     mov rdi, rcx
     mov rsi, rax
     call _rail_div@PLT
-.Lx_op_done_1586:
+.Lx_op_done_1587:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+40]
@@ -27718,22 +27791,22 @@ _d_bit:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1588
+    jz .Lx_op_heap_1589
     cmp rcx, rax
     setge al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1588
-.Lx_op_heap_1588:
+    jmp .Lx_op_done_1589
+.Lx_op_heap_1589:
     mov rdi, rcx
     mov rsi, rax
     call _rail_ge@PLT
-.Lx_op_done_1588:
+.Lx_op_done_1589:
     cmp rax, 1
-    je .Lx_else_1585
+    je .Lx_else_1586
     mov rax, 1
-    jmp .Lx_end_1585
-.Lx_else_1585:
+    jmp .Lx_end_1586
+.Lx_else_1586:
     mov rax, [rbp+24]
     sub rsp, 16
     mov [rsp], rax
@@ -27745,7 +27818,7 @@ _d_bit:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1589
+    jz .Lx_op_heap_1590
     mov r10, rax
     sar r10, 1
     mov rax, rcx
@@ -27753,26 +27826,26 @@ _d_bit:
     cqo
     idiv r10
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1589
-.Lx_op_heap_1589:
+    jmp .Lx_op_done_1590
+.Lx_op_heap_1590:
     mov rdi, rcx
     mov rsi, rax
     call _rail_div@PLT
-.Lx_op_done_1589:
+.Lx_op_done_1590:
     mov rcx, [rsp]
     add rsp, 16
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1591
+    jz .Lx_op_heap_1592
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1591
-.Lx_op_heap_1591:
+    jmp .Lx_op_done_1592
+.Lx_op_heap_1592:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1591:
+.Lx_op_done_1592:
     sub rsp, 16
     mov [rsp], rax
     mov rdi, [rsp+16]
@@ -27789,7 +27862,7 @@ _d_bit:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1592
+    jz .Lx_op_heap_1593
     mov r10, rax
     sar r10, 1
     mov rax, rcx
@@ -27797,26 +27870,26 @@ _d_bit:
     cqo
     idiv r10
     lea rax, [rdx*2+1]
-    jmp .Lx_op_done_1592
-.Lx_op_heap_1592:
+    jmp .Lx_op_done_1593
+.Lx_op_heap_1593:
     mov rdi, rcx
     mov rsi, rax
     call _rail_mod@PLT
-.Lx_op_done_1592:
+.Lx_op_done_1593:
     mov rcx, [rsp]
     add rsp, 16
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1594
+    jz .Lx_op_heap_1595
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1594
-.Lx_op_heap_1594:
+    jmp .Lx_op_done_1595
+.Lx_op_heap_1595:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1594:
+.Lx_op_done_1595:
     sub rsp, 16
     mov [rsp], rax
     mov rdi, [rsp+16]
@@ -27831,7 +27904,7 @@ _d_bit:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1595
+    jz .Lx_op_heap_1596
     mov r10, rax
     sar r10, 1
     mov rax, rcx
@@ -27839,13 +27912,13 @@ _d_bit:
     cqo
     idiv r10
     lea rax, [rdx*2+1]
-    jmp .Lx_op_done_1595
-.Lx_op_heap_1595:
+    jmp .Lx_op_done_1596
+.Lx_op_heap_1596:
     mov rdi, rcx
     mov rsi, rax
     call _rail_mod@PLT
-.Lx_op_done_1595:
-.Lx_end_1585:
+.Lx_op_done_1596:
+.Lx_end_1586:
     add rsp, 96
     pop rbp
     ret
@@ -27865,10 +27938,10 @@ _d_fill:
     mov rsi, rax
     call _rail_eq@PLT
     cmp rax, 1
-    je .Lx_else_1596
+    je .Lx_else_1597
     mov rax, 1
-    jmp .Lx_end_1596
-.Lx_else_1596:
+    jmp .Lx_end_1597
+.Lx_else_1597:
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -27915,17 +27988,17 @@ _d_fill:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1599
+    jz .Lx_op_heap_1600
     sar rcx, 1
     sar rax, 1
     imul rax, rcx
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1599
-.Lx_op_heap_1599:
+    jmp .Lx_op_done_1600
+.Lx_op_heap_1600:
     mov rdi, rcx
     mov rsi, rax
     call _rail_mul@PLT
-.Lx_op_done_1599:
+.Lx_op_done_1600:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+56]
@@ -27934,15 +28007,15 @@ _d_fill:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1600
+    jz .Lx_op_heap_1601
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1600
-.Lx_op_heap_1600:
+    jmp .Lx_op_done_1601
+.Lx_op_heap_1601:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1600:
+.Lx_op_done_1601:
     sub rsp, 16
     mov [rsp], rax
     mov rdx, [rsp]
@@ -27973,15 +28046,15 @@ _d_fill:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1601
+    jz .Lx_op_heap_1602
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1601
-.Lx_op_heap_1601:
+    jmp .Lx_op_done_1602
+.Lx_op_heap_1602:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1601:
+.Lx_op_done_1602:
     sub rsp, 16
     mov [rsp], rax
     mov rdi, [rsp+64]
@@ -27993,7 +28066,7 @@ _d_fill:
     add rsp, 112
     pop rbp
     jmp _d_fill
-.Lx_end_1596:
+.Lx_end_1597:
     add rsp, 112
     pop rbp
     ret
@@ -28153,15 +28226,15 @@ _d_target:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1603
+    jz .Lx_op_heap_1604
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1603
-.Lx_op_heap_1603:
+    jmp .Lx_op_done_1604
+.Lx_op_heap_1604:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1603:
+.Lx_op_done_1604:
     sub rsp, 16
     mov [rsp], rax
     mov rax, 3
@@ -28170,15 +28243,15 @@ _d_target:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1604
+    jz .Lx_op_heap_1605
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1604
-.Lx_op_heap_1604:
+    jmp .Lx_op_done_1605
+.Lx_op_heap_1605:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1604:
+.Lx_op_done_1605:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+24]
@@ -28187,7 +28260,7 @@ _d_target:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1605
+    jz .Lx_op_heap_1606
     mov r10, rax
     sar r10, 1
     mov rax, rcx
@@ -28195,12 +28268,12 @@ _d_target:
     cqo
     idiv r10
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1605
-.Lx_op_heap_1605:
+    jmp .Lx_op_done_1606
+.Lx_op_heap_1606:
     mov rdi, rcx
     mov rsi, rax
     call _rail_div@PLT
-.Lx_op_done_1605:
+.Lx_op_done_1606:
     mov [rbp+32], rax
     mov rax, [rbp+16]
     sub rsp, 16
@@ -28255,15 +28328,15 @@ _d_target:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1606
+    jz .Lx_op_heap_1607
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1606
-.Lx_op_heap_1606:
+    jmp .Lx_op_done_1607
+.Lx_op_heap_1607:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1606:
+.Lx_op_done_1607:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+32]
@@ -28272,7 +28345,7 @@ _d_target:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1607
+    jz .Lx_op_heap_1608
     mov r10, rax
     sar r10, 1
     mov rax, rcx
@@ -28280,39 +28353,39 @@ _d_target:
     cqo
     idiv r10
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1607
-.Lx_op_heap_1607:
+    jmp .Lx_op_done_1608
+.Lx_op_heap_1608:
     mov rdi, rcx
     mov rsi, rax
     call _rail_div@PLT
-.Lx_op_done_1607:
+.Lx_op_done_1608:
     mov [rbp+48], rax
     mov rcx, [rbp+48]
     mov rax, [rbp+24]
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1609
+    jz .Lx_op_heap_1610
     cmp rcx, rax
     setge al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1609
-.Lx_op_heap_1609:
+    jmp .Lx_op_done_1610
+.Lx_op_heap_1610:
     mov rdi, rcx
     mov rsi, rax
     call _rail_ge@PLT
-.Lx_op_done_1609:
+.Lx_op_done_1610:
     cmp rax, 1
-    je .Lx_else_1608
+    je .Lx_else_1609
     mov rcx, [rbp+24]
     mov rax, 3
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_end_1608
-.Lx_else_1608:
+    jmp .Lx_end_1609
+.Lx_else_1609:
     mov rax, [rbp+48]
-.Lx_end_1608:
+.Lx_end_1609:
     add rsp, 64
     pop rbp
     ret
@@ -28372,45 +28445,45 @@ _d_take:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1613
+    jz .Lx_op_heap_1614
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1613
-.Lx_op_heap_1613:
+    jmp .Lx_op_done_1614
+.Lx_op_heap_1614:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1613:
-    mov rcx, [rsp]
-    add rsp, 16
-    mov r10, rcx
-    and r10, rax
-    test r10, 1
-    jz .Lx_op_heap_1615
-    sar rcx, 1
-    sar rax, 1
-    imul rax, rcx
-    lea rax, [rax*2+1]
-    jmp .Lx_op_done_1615
-.Lx_op_heap_1615:
-    mov rdi, rcx
-    mov rsi, rax
-    call _rail_mul@PLT
-.Lx_op_done_1615:
+.Lx_op_done_1614:
     mov rcx, [rsp]
     add rsp, 16
     mov r10, rcx
     and r10, rax
     test r10, 1
     jz .Lx_op_heap_1616
-    add rax, rcx
-    dec rax
+    sar rcx, 1
+    sar rax, 1
+    imul rax, rcx
+    lea rax, [rax*2+1]
     jmp .Lx_op_done_1616
 .Lx_op_heap_1616:
     mov rdi, rcx
     mov rsi, rax
-    call _rail_add@PLT
+    call _rail_mul@PLT
 .Lx_op_done_1616:
+    mov rcx, [rsp]
+    add rsp, 16
+    mov r10, rcx
+    and r10, rax
+    test r10, 1
+    jz .Lx_op_heap_1617
+    add rax, rcx
+    dec rax
+    jmp .Lx_op_done_1617
+.Lx_op_heap_1617:
+    mov rdi, rcx
+    mov rsi, rax
+    call _rail_add@PLT
+.Lx_op_done_1617:
     sub rsp, 16
     mov [rsp], rax
     mov rax, 3
@@ -28419,15 +28492,15 @@ _d_take:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1617
+    jz .Lx_op_heap_1618
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1617
-.Lx_op_heap_1617:
+    jmp .Lx_op_done_1618
+.Lx_op_heap_1618:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1617:
+.Lx_op_done_1618:
     sub rsp, 16
     mov [rsp], rax
     mov rdx, [rsp]
@@ -28455,31 +28528,31 @@ _d_take:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1618
+    jz .Lx_op_heap_1619
     sar rcx, 1
     sar rax, 1
     imul rax, rcx
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1618
-.Lx_op_heap_1618:
+    jmp .Lx_op_done_1619
+.Lx_op_heap_1619:
     mov rdi, rcx
     mov rsi, rax
     call _rail_mul@PLT
-.Lx_op_done_1618:
+.Lx_op_done_1619:
     mov rcx, [rsp]
     add rsp, 16
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1620
+    jz .Lx_op_heap_1621
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1620
-.Lx_op_heap_1620:
+    jmp .Lx_op_done_1621
+.Lx_op_heap_1621:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1620:
+.Lx_op_done_1621:
     sub rsp, 16
     mov [rsp], rax
     mov rdx, [rsp]
@@ -28562,19 +28635,19 @@ _d_norm:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1622
+    jz .Lx_op_heap_1623
     cmp rcx, rax
     setl al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1622
-.Lx_op_heap_1622:
+    jmp .Lx_op_done_1623
+.Lx_op_heap_1623:
     mov rdi, rcx
     mov rsi, rax
     call _rail_lt@PLT
-.Lx_op_done_1622:
+.Lx_op_done_1623:
     cmp rax, 1
-    je .Lx_else_1621
+    je .Lx_else_1622
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -28620,8 +28693,8 @@ _d_norm:
     add rsp, 144
     pop rbp
     jmp _d_shift
-    jmp .Lx_end_1621
-.Lx_else_1621:
+    jmp .Lx_end_1622
+.Lx_else_1622:
     mov rax, [rbp+48]
     sub rsp, 16
     mov [rsp], rax
@@ -28631,19 +28704,19 @@ _d_norm:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1624
+    jz .Lx_op_heap_1625
     cmp rcx, rax
     setge al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1624
-.Lx_op_heap_1624:
+    jmp .Lx_op_done_1625
+.Lx_op_heap_1625:
     mov rdi, rcx
     mov rsi, rax
     call _rail_ge@PLT
-.Lx_op_done_1624:
+.Lx_op_done_1625:
     cmp rax, 1
-    je .Lx_else_1623
+    je .Lx_else_1624
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -28657,26 +28730,6 @@ _d_norm:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+48]
-    sub rsp, 16
-    mov [rsp], rax
-    call _zhalf
-    mov rcx, [rsp]
-    add rsp, 16
-    mov r10, rcx
-    and r10, rax
-    test r10, 1
-    jz .Lx_op_heap_1625
-    sub rcx, rax
-    lea rax, [rcx+1]
-    jmp .Lx_op_done_1625
-.Lx_op_heap_1625:
-    mov rdi, rcx
-    mov rsi, rax
-    call _rail_sub@PLT
-.Lx_op_done_1625:
-    sub rsp, 16
-    mov [rsp], rax
-    mov rax, [rbp+56]
     sub rsp, 16
     mov [rsp], rax
     call _zhalf
@@ -28696,6 +28749,26 @@ _d_norm:
 .Lx_op_done_1626:
     sub rsp, 16
     mov [rsp], rax
+    mov rax, [rbp+56]
+    sub rsp, 16
+    mov [rsp], rax
+    call _zhalf
+    mov rcx, [rsp]
+    add rsp, 16
+    mov r10, rcx
+    and r10, rax
+    test r10, 1
+    jz .Lx_op_heap_1627
+    sub rcx, rax
+    lea rax, [rcx+1]
+    jmp .Lx_op_done_1627
+.Lx_op_heap_1627:
+    mov rdi, rcx
+    mov rsi, rax
+    call _rail_sub@PLT
+.Lx_op_done_1627:
+    sub rsp, 16
+    mov [rsp], rax
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -28717,15 +28790,15 @@ _d_norm:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1627
+    jz .Lx_op_heap_1628
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1627
-.Lx_op_heap_1627:
+    jmp .Lx_op_done_1628
+.Lx_op_heap_1628:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1627:
+.Lx_op_done_1628:
     sub rsp, 16
     mov [rsp], rax
     mov rdi, [rsp+96]
@@ -28740,8 +28813,8 @@ _d_norm:
     add rsp, 144
     pop rbp
     jmp _d_shift
-    jmp .Lx_end_1623
-.Lx_else_1623:
+    jmp .Lx_end_1624
+.Lx_else_1624:
     mov rax, [rbp+48]
     sub rsp, 16
     mov [rsp], rax
@@ -28751,17 +28824,17 @@ _d_norm:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1629
+    jz .Lx_op_heap_1630
     cmp rcx, rax
     setge al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1629
-.Lx_op_heap_1629:
+    jmp .Lx_op_done_1630
+.Lx_op_heap_1630:
     mov rdi, rcx
     mov rsi, rax
     call _rail_ge@PLT
-.Lx_op_done_1629:
+.Lx_op_done_1630:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+56]
@@ -28776,38 +28849,38 @@ _d_norm:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1630
+    jz .Lx_op_heap_1631
     sar rcx, 1
     sar rax, 1
     imul rax, rcx
-    lea rax, [rax*2+1]
-    jmp .Lx_op_done_1630
-.Lx_op_heap_1630:
-    mov rdi, rcx
-    mov rsi, rax
-    call _rail_mul@PLT
-.Lx_op_done_1630:
-    mov rcx, [rsp]
-    add rsp, 16
-    mov r10, rcx
-    and r10, rax
-    test r10, 1
-    jz .Lx_op_heap_1631
-    cmp rcx, rax
-    setl al
-    movzx rax, al
     lea rax, [rax*2+1]
     jmp .Lx_op_done_1631
 .Lx_op_heap_1631:
     mov rdi, rcx
     mov rsi, rax
-    call _rail_lt@PLT
+    call _rail_mul@PLT
 .Lx_op_done_1631:
+    mov rcx, [rsp]
+    add rsp, 16
+    mov r10, rcx
+    and r10, rax
+    test r10, 1
+    jz .Lx_op_heap_1632
+    cmp rcx, rax
+    setl al
+    movzx rax, al
+    lea rax, [rax*2+1]
+    jmp .Lx_op_done_1632
+.Lx_op_heap_1632:
+    mov rdi, rcx
+    mov rsi, rax
+    call _rail_lt@PLT
+.Lx_op_done_1632:
     mov rcx, [rsp]
     add rsp, 16
     and rax, rcx
     cmp rax, 1
-    je .Lx_else_1628
+    je .Lx_else_1629
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -28829,15 +28902,15 @@ _d_norm:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1633
+    jz .Lx_op_heap_1634
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1633
-.Lx_op_heap_1633:
+    jmp .Lx_op_done_1634
+.Lx_op_heap_1634:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1633:
+.Lx_op_done_1634:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+56]
@@ -28849,15 +28922,15 @@ _d_norm:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1634
+    jz .Lx_op_heap_1635
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1634
-.Lx_op_heap_1634:
+    jmp .Lx_op_done_1635
+.Lx_op_heap_1635:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1634:
+.Lx_op_done_1635:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+16]
@@ -28881,15 +28954,15 @@ _d_norm:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1635
+    jz .Lx_op_heap_1636
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1635
-.Lx_op_heap_1635:
+    jmp .Lx_op_done_1636
+.Lx_op_heap_1636:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1635:
+.Lx_op_done_1636:
     sub rsp, 16
     mov [rsp], rax
     mov rdi, [rsp+96]
@@ -28904,12 +28977,12 @@ _d_norm:
     add rsp, 144
     pop rbp
     jmp _d_shift
-    jmp .Lx_end_1628
-.Lx_else_1628:
+    jmp .Lx_end_1629
+.Lx_else_1629:
     mov rax, 1
-.Lx_end_1628:
-.Lx_end_1623:
-.Lx_end_1621:
+.Lx_end_1629:
+.Lx_end_1624:
+.Lx_end_1622:
     add rsp, 144
     pop rbp
     ret
@@ -28956,17 +29029,17 @@ _d_shift:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1636
+    jz .Lx_op_heap_1637
     sar rcx, 1
     sar rax, 1
     imul rax, rcx
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1636
-.Lx_op_heap_1636:
+    jmp .Lx_op_done_1637
+.Lx_op_heap_1637:
     mov rdi, rcx
     mov rsi, rax
     call _rail_mul@PLT
-.Lx_op_done_1636:
+.Lx_op_done_1637:
     sub rsp, 16
     mov [rsp], rax
     mov rdx, [rsp]
@@ -28991,17 +29064,17 @@ _d_shift:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1638
+    jz .Lx_op_heap_1639
     sar rcx, 1
     sar rax, 1
     imul rax, rcx
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1638
-.Lx_op_heap_1638:
+    jmp .Lx_op_done_1639
+.Lx_op_heap_1639:
     mov rdi, rcx
     mov rsi, rax
     call _rail_mul@PLT
-.Lx_op_done_1638:
+.Lx_op_done_1639:
     sub rsp, 16
     mov [rsp], rax
     mov rax, 3
@@ -29010,15 +29083,15 @@ _d_shift:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1640
+    jz .Lx_op_heap_1641
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1640
-.Lx_op_heap_1640:
+    jmp .Lx_op_done_1641
+.Lx_op_heap_1641:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1640:
+.Lx_op_done_1641:
     sub rsp, 16
     mov [rsp], rax
     mov rdx, [rsp]
@@ -29043,17 +29116,17 @@ _d_shift:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1641
+    jz .Lx_op_heap_1642
     sar rcx, 1
     sar rax, 1
     imul rax, rcx
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1641
-.Lx_op_heap_1641:
+    jmp .Lx_op_done_1642
+.Lx_op_heap_1642:
     mov rdi, rcx
     mov rsi, rax
     call _rail_mul@PLT
-.Lx_op_done_1641:
+.Lx_op_done_1642:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+72]
@@ -29062,15 +29135,15 @@ _d_shift:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1643
+    jz .Lx_op_heap_1644
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1643
-.Lx_op_heap_1643:
+    jmp .Lx_op_done_1644
+.Lx_op_heap_1644:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1643:
+.Lx_op_done_1644:
     sub rsp, 16
     mov [rsp], rax
     mov rdx, [rsp]
@@ -29152,22 +29225,22 @@ _zput64_go:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1645
+    jz .Lx_op_heap_1646
     cmp rcx, rax
     setge al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1645
-.Lx_op_heap_1645:
+    jmp .Lx_op_done_1646
+.Lx_op_heap_1646:
     mov rdi, rcx
     mov rsi, rax
     call _rail_ge@PLT
-.Lx_op_done_1645:
+.Lx_op_done_1646:
     cmp rax, 1
-    je .Lx_else_1644
+    je .Lx_else_1645
     mov rax, 1
-    jmp .Lx_end_1644
-.Lx_else_1644:
+    jmp .Lx_end_1645
+.Lx_else_1645:
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -29176,15 +29249,15 @@ _zput64_go:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1647
+    jz .Lx_op_heap_1648
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1647
-.Lx_op_heap_1647:
+    jmp .Lx_op_done_1648
+.Lx_op_heap_1648:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1647:
+.Lx_op_done_1648:
     sub rsp, 16
     mov [rsp], rax
     mov rcx, [rbp+32]
@@ -29192,7 +29265,7 @@ _zput64_go:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1649
+    jz .Lx_op_heap_1650
     mov r10, rax
     sar r10, 1
     mov rax, rcx
@@ -29200,12 +29273,12 @@ _zput64_go:
     cqo
     idiv r10
     lea rax, [rdx*2+1]
-    jmp .Lx_op_done_1649
-.Lx_op_heap_1649:
+    jmp .Lx_op_done_1650
+.Lx_op_heap_1650:
     mov rdi, rcx
     mov rsi, rax
     call _rail_mod@PLT
-.Lx_op_done_1649:
+.Lx_op_done_1650:
     sub rsp, 16
     mov [rsp], rax
     mov rdi, [rsp+32]
@@ -29225,7 +29298,7 @@ _zput64_go:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1651
+    jz .Lx_op_heap_1652
     mov r10, rax
     sar r10, 1
     mov rax, rcx
@@ -29233,12 +29306,12 @@ _zput64_go:
     cqo
     idiv r10
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1651
-.Lx_op_heap_1651:
+    jmp .Lx_op_done_1652
+.Lx_op_heap_1652:
     mov rdi, rcx
     mov rsi, rax
     call _rail_div@PLT
-.Lx_op_done_1651:
+.Lx_op_done_1652:
     sub rsp, 16
     mov [rsp], rax
     mov rcx, [rbp+40]
@@ -29246,15 +29319,15 @@ _zput64_go:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1653
+    jz .Lx_op_heap_1654
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1653
-.Lx_op_heap_1653:
+    jmp .Lx_op_done_1654
+.Lx_op_heap_1654:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1653:
+.Lx_op_done_1654:
     sub rsp, 16
     mov [rsp], rax
     mov rdi, [rsp+48]
@@ -29265,7 +29338,7 @@ _zput64_go:
     add rsp, 96
     pop rbp
     jmp _zput64_go
-.Lx_end_1644:
+.Lx_end_1645:
     add rsp, 96
     pop rbp
     ret
@@ -29313,22 +29386,22 @@ _get64_go:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1656
+    jz .Lx_op_heap_1657
     cmp rcx, rax
     setl al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1656
-.Lx_op_heap_1656:
+    jmp .Lx_op_done_1657
+.Lx_op_heap_1657:
     mov rdi, rcx
     mov rsi, rax
     call _rail_lt@PLT
-.Lx_op_done_1656:
+.Lx_op_done_1657:
     cmp rax, 1
-    je .Lx_else_1655
+    je .Lx_else_1656
     mov rax, [rbp+40]
-    jmp .Lx_end_1655
-.Lx_else_1655:
+    jmp .Lx_end_1656
+.Lx_else_1656:
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -29340,15 +29413,15 @@ _get64_go:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1658
+    jz .Lx_op_heap_1659
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1658
-.Lx_op_heap_1658:
+    jmp .Lx_op_done_1659
+.Lx_op_heap_1659:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1658:
+.Lx_op_done_1659:
     sub rsp, 16
     mov [rsp], rax
     mov rcx, [rbp+40]
@@ -29356,17 +29429,17 @@ _get64_go:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1660
+    jz .Lx_op_heap_1661
     sar rcx, 1
     sar rax, 1
     imul rax, rcx
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1660
-.Lx_op_heap_1660:
+    jmp .Lx_op_done_1661
+.Lx_op_heap_1661:
     mov rdi, rcx
     mov rsi, rax
     call _rail_mul@PLT
-.Lx_op_done_1660:
+.Lx_op_done_1661:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+16]
@@ -29377,15 +29450,15 @@ _get64_go:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1662
+    jz .Lx_op_heap_1663
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1662
-.Lx_op_heap_1662:
+    jmp .Lx_op_done_1663
+.Lx_op_heap_1663:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1662:
+.Lx_op_done_1663:
     sub rsp, 16
     mov [rsp], rax
     mov rdi, [rsp+16]
@@ -29397,15 +29470,15 @@ _get64_go:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1664
+    jz .Lx_op_heap_1665
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1664
-.Lx_op_heap_1664:
+    jmp .Lx_op_done_1665
+.Lx_op_heap_1665:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1664:
+.Lx_op_done_1665:
     sub rsp, 16
     mov [rsp], rax
     mov rdi, [rsp+48]
@@ -29416,7 +29489,7 @@ _get64_go:
     add rsp, 96
     pop rbp
     jmp _get64_go
-.Lx_end_1655:
+.Lx_end_1656:
     add rsp, 96
     pop rbp
     ret
@@ -29436,10 +29509,10 @@ _copy_n:
     mov rsi, rax
     call _rail_eq@PLT
     cmp rax, 1
-    je .Lx_else_1665
+    je .Lx_else_1666
     mov rax, 1
-    jmp .Lx_end_1665
-.Lx_else_1665:
+    jmp .Lx_end_1666
+.Lx_else_1666:
     mov rax, [rbp+32]
     sub rsp, 16
     mov [rsp], rax
@@ -29472,15 +29545,15 @@ _copy_n:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1668
+    jz .Lx_op_heap_1669
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1668
-.Lx_op_heap_1668:
+    jmp .Lx_op_done_1669
+.Lx_op_heap_1669:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1668:
+.Lx_op_done_1669:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+32]
@@ -29491,15 +29564,15 @@ _copy_n:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1670
+    jz .Lx_op_heap_1671
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1670
-.Lx_op_heap_1670:
+    jmp .Lx_op_done_1671
+.Lx_op_heap_1671:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1670:
+.Lx_op_done_1671:
     sub rsp, 16
     mov [rsp], rax
     mov rcx, [rbp+48]
@@ -29507,15 +29580,15 @@ _copy_n:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1672
+    jz .Lx_op_heap_1673
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1672
-.Lx_op_heap_1672:
+    jmp .Lx_op_done_1673
+.Lx_op_heap_1673:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1672:
+.Lx_op_done_1673:
     sub rsp, 16
     mov [rsp], rax
     mov rdi, [rsp+64]
@@ -29527,7 +29600,7 @@ _copy_n:
     add rsp, 112
     pop rbp
     jmp _copy_n
-.Lx_end_1665:
+.Lx_end_1666:
     add rsp, 112
     pop rbp
     ret
@@ -29541,18 +29614,18 @@ _hexv:
     mov rcx, rbx
     mov rax, 195
     cmp rcx, rax
-    jl .Lx_else_1674
+    jl .Lx_else_1675
     mov rcx, rbx
     mov rax, 175
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_end_1674
-.Lx_else_1674:
+    jmp .Lx_end_1675
+.Lx_else_1675:
     mov rcx, rbx
     mov rax, 97
     sub rcx, rax
     lea rax, [rcx+1]
-.Lx_end_1674:
+.Lx_end_1675:
     mov rbx, [rbp+16]
     add rsp, 48
     pop rbp
@@ -29575,10 +29648,10 @@ _unhex:
     mov rsi, rax
     call _rail_eq@PLT
     cmp rax, 1
-    je .Lx_else_1679
+    je .Lx_else_1680
     mov rax, 1
-    jmp .Lx_end_1679
-.Lx_else_1679:
+    jmp .Lx_end_1680
+.Lx_else_1680:
     mov rax, [rbp+24]
     sub rsp, 16
     mov [rsp], rax
@@ -29600,17 +29673,17 @@ _unhex:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1681
+    jz .Lx_op_heap_1682
     sar rcx, 1
     sar rax, 1
     imul rax, rcx
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1681
-.Lx_op_heap_1681:
+    jmp .Lx_op_done_1682
+.Lx_op_heap_1682:
     mov rdi, rcx
     mov rsi, rax
     call _rail_mul@PLT
-.Lx_op_done_1681:
+.Lx_op_done_1682:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+16]
@@ -29627,15 +29700,15 @@ _unhex:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1682
+    jz .Lx_op_heap_1683
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1682
-.Lx_op_heap_1682:
+    jmp .Lx_op_done_1683
+.Lx_op_heap_1683:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1682:
+.Lx_op_done_1683:
     sub rsp, 16
     mov [rsp], rax
     mov rdi, [rsp+32]
@@ -29667,7 +29740,7 @@ _unhex:
     add rsp, 96
     pop rbp
     jmp _unhex
-.Lx_end_1679:
+.Lx_end_1680:
     add rsp, 96
     pop rbp
     ret
@@ -29708,15 +29781,15 @@ _tok_len:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1687
+    jz .Lx_op_heap_1688
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1687
-.Lx_op_heap_1687:
+    jmp .Lx_op_done_1688
+.Lx_op_heap_1688:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1687:
+.Lx_op_done_1688:
     add rsp, 48
     pop rbp
     ret
@@ -29736,10 +29809,10 @@ _same_n:
     mov rsi, rax
     call _rail_eq@PLT
     cmp rax, 1
-    je .Lx_else_1688
+    je .Lx_else_1689
     mov rax, 3
-    jmp .Lx_end_1688
-.Lx_else_1688:
+    jmp .Lx_end_1689
+.Lx_else_1689:
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -29768,10 +29841,10 @@ _same_n:
     mov rsi, rax
     call _rail_ne@PLT
     cmp rax, 1
-    je .Lx_else_1691
+    je .Lx_else_1692
     mov rax, 1
-    jmp .Lx_end_1691
-.Lx_else_1691:
+    jmp .Lx_end_1692
+.Lx_else_1692:
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -29780,15 +29853,15 @@ _same_n:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1693
+    jz .Lx_op_heap_1694
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1693
-.Lx_op_heap_1693:
+    jmp .Lx_op_done_1694
+.Lx_op_heap_1694:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1693:
+.Lx_op_done_1694:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+32]
@@ -29799,15 +29872,15 @@ _same_n:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1695
+    jz .Lx_op_heap_1696
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1695
-.Lx_op_heap_1695:
+    jmp .Lx_op_done_1696
+.Lx_op_heap_1696:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1695:
+.Lx_op_done_1696:
     sub rsp, 16
     mov [rsp], rax
     mov rcx, [rbp+48]
@@ -29815,15 +29888,15 @@ _same_n:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1697
+    jz .Lx_op_heap_1698
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1697
-.Lx_op_heap_1697:
+    jmp .Lx_op_done_1698
+.Lx_op_heap_1698:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1697:
+.Lx_op_done_1698:
     sub rsp, 16
     mov [rsp], rax
     mov rdi, [rsp+64]
@@ -29835,8 +29908,8 @@ _same_n:
     add rsp, 112
     pop rbp
     jmp _same_n
-.Lx_end_1691:
-.Lx_end_1688:
+.Lx_end_1692:
+.Lx_end_1689:
     add rsp, 112
     pop rbp
     ret
@@ -29871,49 +29944,49 @@ _z_token:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1700
+    jz .Lx_op_heap_1701
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1700
-.Lx_op_heap_1700:
+    jmp .Lx_op_done_1701
+.Lx_op_heap_1701:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1700:
+.Lx_op_done_1701:
     mov rcx, [rsp]
     add rsp, 16
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1702
+    jz .Lx_op_heap_1703
     cmp rcx, rax
     setl al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1702
-.Lx_op_heap_1702:
+    jmp .Lx_op_done_1703
+.Lx_op_heap_1703:
     mov rdi, rcx
     mov rsi, rax
     call _rail_lt@PLT
-.Lx_op_done_1702:
+.Lx_op_done_1703:
     cmp rax, 1
-    je .Lx_else_1699
+    je .Lx_else_1700
     mov rcx, [rbp+32]
     mov rax, [rbp+48]
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1703
+    jz .Lx_op_heap_1704
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1703
-.Lx_op_heap_1703:
+    jmp .Lx_op_done_1704
+.Lx_op_heap_1704:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1703:
-    jmp .Lx_end_1699
-.Lx_else_1699:
+.Lx_op_done_1704:
+    jmp .Lx_end_1700
+.Lx_else_1700:
     mov rax, [rbp+32]
     sub rsp, 16
     mov [rsp], rax
@@ -29922,30 +29995,30 @@ _z_token:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1705
+    jz .Lx_op_heap_1706
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1705
-.Lx_op_heap_1705:
+    jmp .Lx_op_done_1706
+.Lx_op_heap_1706:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1705:
+.Lx_op_done_1706:
     mov rcx, [rsp]
     add rsp, 16
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1707
+    jz .Lx_op_heap_1708
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1707
-.Lx_op_heap_1707:
+    jmp .Lx_op_done_1708
+.Lx_op_heap_1708:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1707:
-.Lx_end_1699:
+.Lx_op_done_1708:
+.Lx_end_1700:
     mov [rbp+56], rax
     mov rax, [rbp+16]
     sub rsp, 16
@@ -29965,15 +30038,15 @@ _z_token:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1708
+    jz .Lx_op_heap_1709
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1708
-.Lx_op_heap_1708:
+    jmp .Lx_op_done_1709
+.Lx_op_heap_1709:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1708:
+.Lx_op_done_1709:
     sub rsp, 16
     mov [rsp], rax
     mov rdi, [rsp+48]
@@ -30007,21 +30080,21 @@ _rebuilt:
     mov rsi, rax
     call _rail_eq@PLT
     cmp rax, 1
-    je .Lx_else_1709
+    je .Lx_else_1710
     mov rcx, [rbp+48]
     mov rax, [rbp+32]
     mov rdi, rcx
     mov rsi, rax
     call _rail_eq@PLT
     cmp rax, 1
-    je .Lx_else_1711
+    je .Lx_else_1712
     mov rax, 3
-    jmp .Lx_end_1711
-.Lx_else_1711:
+    jmp .Lx_end_1712
+.Lx_else_1712:
     mov rax, 1
-.Lx_end_1711:
-    jmp .Lx_end_1709
-.Lx_else_1709:
+.Lx_end_1712:
+    jmp .Lx_end_1710
+.Lx_else_1710:
     mov rax, [rbp+40]
     mov rdi, rax
     call _rail_head
@@ -30042,17 +30115,17 @@ _rebuilt:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1715
+    jz .Lx_op_heap_1716
     cmp rcx, rax
     setl al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1715
-.Lx_op_heap_1715:
+    jmp .Lx_op_done_1716
+.Lx_op_heap_1716:
     mov rdi, rcx
     mov rsi, rax
     call _rail_lt@PLT
-.Lx_op_done_1715:
+.Lx_op_done_1716:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+56]
@@ -30064,17 +30137,17 @@ _rebuilt:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1717
+    jz .Lx_op_heap_1718
     cmp rcx, rax
     setge al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1717
-.Lx_op_heap_1717:
+    jmp .Lx_op_done_1718
+.Lx_op_heap_1718:
     mov rdi, rcx
     mov rsi, rax
     call _rail_ge@PLT
-.Lx_op_done_1717:
+.Lx_op_done_1718:
     mov rcx, [rsp]
     add rsp, 16
     or rax, rcx
@@ -30085,15 +30158,15 @@ _rebuilt:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1719
+    jz .Lx_op_heap_1720
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1719
-.Lx_op_heap_1719:
+    jmp .Lx_op_done_1720
+.Lx_op_heap_1720:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1719:
+.Lx_op_done_1720:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+32]
@@ -30102,25 +30175,25 @@ _rebuilt:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1721
+    jz .Lx_op_heap_1722
     cmp rcx, rax
     setg al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1721
-.Lx_op_heap_1721:
+    jmp .Lx_op_done_1722
+.Lx_op_heap_1722:
     mov rdi, rcx
     mov rsi, rax
     call _rail_gt@PLT
-.Lx_op_done_1721:
+.Lx_op_done_1722:
     mov rcx, [rsp]
     add rsp, 16
     or rax, rcx
     cmp rax, 1
-    je .Lx_else_1714
+    je .Lx_else_1715
     mov rax, 1
-    jmp .Lx_end_1714
-.Lx_else_1714:
+    jmp .Lx_end_1715
+.Lx_else_1715:
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -30150,15 +30223,15 @@ _rebuilt:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1724
+    jz .Lx_op_heap_1725
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1724
-.Lx_op_heap_1724:
+    jmp .Lx_op_done_1725
+.Lx_op_heap_1725:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1724:
+.Lx_op_done_1725:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+64]
@@ -30180,10 +30253,10 @@ _rebuilt:
     mov rsi, rax
     call _rail_eq@PLT
     cmp rax, 1
-    je .Lx_else_1723
+    je .Lx_else_1724
     mov rax, 1
-    jmp .Lx_end_1723
-.Lx_else_1723:
+    jmp .Lx_end_1724
+.Lx_else_1724:
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -30203,15 +30276,15 @@ _rebuilt:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1726
+    jz .Lx_op_heap_1727
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1726
-.Lx_op_heap_1726:
+    jmp .Lx_op_done_1727
+.Lx_op_heap_1727:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1726:
+.Lx_op_done_1727:
     sub rsp, 16
     mov [rsp], rax
     mov rdi, [rsp+64]
@@ -30223,9 +30296,9 @@ _rebuilt:
     add rsp, 176
     pop rbp
     jmp _rebuilt
-.Lx_end_1723:
-.Lx_end_1714:
-.Lx_end_1709:
+.Lx_end_1724:
+.Lx_end_1715:
+.Lx_end_1710:
     add rsp, 176
     pop rbp
     ret
@@ -30244,10 +30317,10 @@ _span_len:
     mov rsi, rax
     call _rail_eq@PLT
     cmp rax, 1
-    je .Lx_else_1728
+    je .Lx_else_1729
     mov rax, [rbp+40]
-    jmp .Lx_end_1728
-.Lx_else_1728:
+    jmp .Lx_end_1729
+.Lx_else_1729:
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -30261,15 +30334,15 @@ _span_len:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1731
+    jz .Lx_op_heap_1732
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1731
-.Lx_op_heap_1731:
+    jmp .Lx_op_done_1732
+.Lx_op_heap_1732:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1731:
+.Lx_op_done_1732:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+40]
@@ -30292,15 +30365,15 @@ _span_len:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1733
+    jz .Lx_op_heap_1734
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1733
-.Lx_op_heap_1733:
+    jmp .Lx_op_done_1734
+.Lx_op_heap_1734:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1733:
+.Lx_op_done_1734:
     sub rsp, 16
     mov [rsp], rax
     mov rdi, [rsp+48]
@@ -30311,7 +30384,7 @@ _span_len:
     add rsp, 112
     pop rbp
     jmp _span_len
-.Lx_end_1728:
+.Lx_end_1729:
     add rsp, 112
     pop rbp
     ret
@@ -30340,10 +30413,10 @@ _enc_chunk:
     mov rsi, rax
     call _rail_eq@PLT
     cmp rax, 1
-    je .Lx_else_1734
+    je .Lx_else_1735
     mov rax, [rbp+72]
-    jmp .Lx_end_1734
-.Lx_else_1734:
+    jmp .Lx_end_1735
+.Lx_else_1735:
     lea rax, [rip+_rail_heap_ptr]
     mov rax, [rax]
     mov [rbp+96], rax
@@ -30449,15 +30522,15 @@ _enc_chunk:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1738
+    jz .Lx_op_heap_1739
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1738
-.Lx_op_heap_1738:
+    jmp .Lx_op_done_1739
+.Lx_op_heap_1739:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1738:
+.Lx_op_done_1739:
     sub rsp, 16
     mov [rsp], rax
     mov rsi, [rsp]
@@ -30487,15 +30560,15 @@ _enc_chunk:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1740
+    jz .Lx_op_heap_1741
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1740
-.Lx_op_heap_1740:
+    jmp .Lx_op_done_1741
+.Lx_op_heap_1741:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1740:
+.Lx_op_done_1741:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+120]
@@ -30514,19 +30587,19 @@ _enc_chunk:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1742
+    jz .Lx_op_heap_1743
     cmp rcx, rax
     setg al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1742
-.Lx_op_heap_1742:
+    jmp .Lx_op_done_1743
+.Lx_op_heap_1743:
     mov rdi, rcx
     mov rsi, rax
     call _rail_gt@PLT
-.Lx_op_done_1742:
+.Lx_op_done_1743:
     cmp rax, 1
-    je .Lx_else_1741
+    je .Lx_else_1742
     mov rax, [rbp+16]
     sub rsp, 16
     mov [rsp], rax
@@ -30553,10 +30626,10 @@ _enc_chunk:
     mov r9, [rsp+0]
     add rsp, 96
     call _step
-    jmp .Lx_end_1741
-.Lx_else_1741:
+    jmp .Lx_end_1742
+.Lx_else_1742:
     mov rax, [rbp+32]
-.Lx_end_1741:
+.Lx_end_1742:
     mov [rbp+144], rax
     mov rax, [rbp+96]
     lea rcx, [rip+_rail_heap_ptr]
@@ -30595,15 +30668,15 @@ _enc_chunk:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1744
+    jz .Lx_op_heap_1745
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1744
-.Lx_op_heap_1744:
+    jmp .Lx_op_done_1745
+.Lx_op_heap_1745:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1744:
+.Lx_op_done_1745:
     sub rsp, 16
     mov [rsp], rax
     mov rcx, [rbp+88]
@@ -30611,15 +30684,15 @@ _enc_chunk:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1746
+    jz .Lx_op_heap_1747
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1746
-.Lx_op_heap_1746:
+    jmp .Lx_op_done_1747
+.Lx_op_heap_1747:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1746:
+.Lx_op_done_1747:
     sub rsp, 16
     mov [rsp], rax
     mov rdi, [rsp+144]
@@ -30640,7 +30713,7 @@ _enc_chunk:
     add rsp, 256
     pop rbp
     jmp _enc_chunk
-.Lx_end_1734:
+.Lx_end_1735:
     add rsp, 256
     pop rbp
     ret
@@ -30681,33 +30754,33 @@ _enc_all:
     mov rsi, rax
     call _rail_eq@PLT
     cmp rax, 1
-    je .Lx_else_1748
+    je .Lx_else_1749
     mov rax, [rbp+136]
-    jmp .Lx_end_1748
-.Lx_else_1748:
+    jmp .Lx_end_1749
+.Lx_else_1749:
     mov rcx, [rbp+104]
     mov rax, [rbp+112]
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1752
+    jz .Lx_op_heap_1753
     cmp rcx, rax
     setl al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1752
-.Lx_op_heap_1752:
+    jmp .Lx_op_done_1753
+.Lx_op_heap_1753:
     mov rdi, rcx
     mov rsi, rax
     call _rail_lt@PLT
-.Lx_op_done_1752:
+.Lx_op_done_1753:
     cmp rax, 1
-    je .Lx_else_1751
+    je .Lx_else_1752
     mov rax, [rbp+104]
-    jmp .Lx_end_1751
-.Lx_else_1751:
+    jmp .Lx_end_1752
+.Lx_else_1752:
     mov rax, [rbp+112]
-.Lx_end_1751:
+.Lx_end_1752:
     mov [rbp+144], rax
     mov rax, [rbp+56]
     sub rsp, 16
@@ -30819,15 +30892,15 @@ _enc_all:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1755
+    jz .Lx_op_heap_1756
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1755
-.Lx_op_heap_1755:
+    jmp .Lx_op_done_1756
+.Lx_op_heap_1756:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1755:
+.Lx_op_done_1756:
     sub rsp, 16
     mov [rsp], rax
     mov rax, 131071
@@ -30836,32 +30909,32 @@ _enc_all:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1757
+    jz .Lx_op_heap_1758
     cmp rcx, rax
     setg al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1757
-.Lx_op_heap_1757:
+    jmp .Lx_op_done_1758
+.Lx_op_heap_1758:
     mov rdi, rcx
     mov rsi, rax
     call _rail_gt@PLT
-.Lx_op_done_1757:
+.Lx_op_done_1758:
     cmp rax, 1
-    je .Lx_else_1754
-    jmp .Lx_after_1758
+    je .Lx_else_1755
+    jmp .Lx_after_1759
     .p2align 3
-.Lx_str_1758:
+.Lx_str_1759:
     .asciz "a chunk's stream passes 65535 bytes"
     .p2align 3
-.Lx_after_1758:
-    lea rax, [rip+.Lx_str_1758]
+.Lx_after_1759:
+    lea rax, [rip+.Lx_str_1759]
     mov rdi, rax
     call _zfail
-    jmp .Lx_end_1754
-.Lx_else_1754:
+    jmp .Lx_end_1755
+.Lx_else_1755:
     mov rax, 1
-.Lx_end_1754:
+.Lx_end_1755:
     mov [rbp+184], rax
     mov rax, [rbp+80]
     sub rsp, 16
@@ -30942,31 +31015,31 @@ _enc_all:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1760
+    jz .Lx_op_heap_1761
     sar rcx, 1
     sar rax, 1
     imul rax, rcx
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1760
-.Lx_op_heap_1760:
+    jmp .Lx_op_done_1761
+.Lx_op_heap_1761:
     mov rdi, rcx
     mov rsi, rax
     call _rail_mul@PLT
-.Lx_op_done_1760:
+.Lx_op_done_1761:
     mov rcx, [rsp]
     add rsp, 16
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1762
+    jz .Lx_op_heap_1763
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1762
-.Lx_op_heap_1762:
+    jmp .Lx_op_done_1763
+.Lx_op_heap_1763:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1762:
+.Lx_op_done_1763:
     mov [rbp+216], rax
     mov rax, [rbp+64]
     sub rsp, 16
@@ -30979,15 +31052,15 @@ _enc_all:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1763
+    jz .Lx_op_heap_1764
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1763
-.Lx_op_heap_1763:
+    jmp .Lx_op_done_1764
+.Lx_op_heap_1764:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1763:
+.Lx_op_done_1764:
     sub rsp, 16
     mov [rsp], rax
     mov rax, 513
@@ -30996,7 +31069,7 @@ _enc_all:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1765
+    jz .Lx_op_heap_1766
     mov r10, rax
     sar r10, 1
     mov rax, rcx
@@ -31004,12 +31077,12 @@ _enc_all:
     cqo
     idiv r10
     lea rax, [rdx*2+1]
-    jmp .Lx_op_done_1765
-.Lx_op_heap_1765:
+    jmp .Lx_op_done_1766
+.Lx_op_heap_1766:
     mov rdi, rcx
     mov rsi, rax
     call _rail_mod@PLT
-.Lx_op_done_1765:
+.Lx_op_done_1766:
     sub rsp, 16
     mov [rsp], rax
     mov rdi, [rsp+32]
@@ -31026,15 +31099,15 @@ _enc_all:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1766
+    jz .Lx_op_heap_1767
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1766
-.Lx_op_heap_1766:
+    jmp .Lx_op_done_1767
+.Lx_op_heap_1767:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1766:
+.Lx_op_done_1767:
     sub rsp, 16
     mov [rsp], rax
     mov rcx, [rbp+176]
@@ -31042,15 +31115,15 @@ _enc_all:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1768
+    jz .Lx_op_heap_1769
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1768
-.Lx_op_heap_1768:
+    jmp .Lx_op_done_1769
+.Lx_op_heap_1769:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1768:
+.Lx_op_done_1769:
     sub rsp, 16
     mov [rsp], rax
     mov rax, 513
@@ -31059,7 +31132,7 @@ _enc_all:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1770
+    jz .Lx_op_heap_1771
     mov r10, rax
     sar r10, 1
     mov rax, rcx
@@ -31067,12 +31140,12 @@ _enc_all:
     cqo
     idiv r10
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1770
-.Lx_op_heap_1770:
+    jmp .Lx_op_done_1771
+.Lx_op_heap_1771:
     mov rdi, rcx
     mov rsi, rax
     call _rail_div@PLT
-.Lx_op_done_1770:
+.Lx_op_done_1771:
     sub rsp, 16
     mov [rsp], rax
     mov rdi, [rsp+32]
@@ -31095,15 +31168,15 @@ _enc_all:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1771
+    jz .Lx_op_heap_1772
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1771
-.Lx_op_heap_1771:
+    jmp .Lx_op_done_1772
+.Lx_op_heap_1772:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1771:
+.Lx_op_done_1772:
     sub rsp, 16
     mov [rsp], rax
     mov rax, 9
@@ -31125,15 +31198,15 @@ _enc_all:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1773
+    jz .Lx_op_heap_1774
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1773
-.Lx_op_heap_1773:
+    jmp .Lx_op_done_1774
+.Lx_op_heap_1774:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1773:
+.Lx_op_done_1774:
     mov rdi, rax
     call _rail_show
     mov rdi, rax
@@ -31142,13 +31215,13 @@ _enc_all:
     call _rail_cons
     sub rsp, 16
     mov [rsp], rax
-    jmp .Lx_after_1775
+    jmp .Lx_after_1776
     .p2align 3
-.Lx_str_1775:
+.Lx_str_1776:
     .asciz " bytes to "
     .p2align 3
-.Lx_after_1775:
-    lea rax, [rip+.Lx_str_1775]
+.Lx_after_1776:
+    lea rax, [rip+.Lx_str_1776]
     mov rdi, rax
     mov rsi, [rsp]
     add rsp, 16
@@ -31164,13 +31237,13 @@ _enc_all:
     call _rail_cons
     sub rsp, 16
     mov [rsp], rax
-    jmp .Lx_after_1776
+    jmp .Lx_after_1777
     .p2align 3
-.Lx_str_1776:
+.Lx_str_1777:
     .asciz " tokens, "
     .p2align 3
-.Lx_after_1776:
-    lea rax, [rip+.Lx_str_1776]
+.Lx_after_1777:
+    lea rax, [rip+.Lx_str_1777]
     mov rdi, rax
     mov rsi, [rsp]
     add rsp, 16
@@ -31186,13 +31259,13 @@ _enc_all:
     call _rail_cons
     sub rsp, 16
     mov [rsp], rax
-    jmp .Lx_after_1777
+    jmp .Lx_after_1778
     .p2align 3
-.Lx_str_1777:
+.Lx_str_1778:
     .asciz ": "
     .p2align 3
-.Lx_after_1777:
-    lea rax, [rip+.Lx_str_1777]
+.Lx_after_1778:
+    lea rax, [rip+.Lx_str_1778]
     mov rdi, rax
     mov rsi, [rsp]
     add rsp, 16
@@ -31208,13 +31281,13 @@ _enc_all:
     call _rail_cons
     sub rsp, 16
     mov [rsp], rax
-    jmp .Lx_after_1778
+    jmp .Lx_after_1779
     .p2align 3
-.Lx_str_1778:
+.Lx_str_1779:
     .asciz "chunk "
     .p2align 3
-.Lx_after_1778:
-    lea rax, [rip+.Lx_str_1778]
+.Lx_after_1779:
+    lea rax, [rip+.Lx_str_1779]
     mov rdi, rax
     mov rsi, [rsp]
     add rsp, 16
@@ -31265,15 +31338,15 @@ _enc_all:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1779
+    jz .Lx_op_heap_1780
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1779
-.Lx_op_heap_1779:
+    jmp .Lx_op_done_1780
+.Lx_op_heap_1780:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1779:
+.Lx_op_done_1780:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+112]
@@ -31284,15 +31357,15 @@ _enc_all:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1781
+    jz .Lx_op_heap_1782
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1781
-.Lx_op_heap_1781:
+    jmp .Lx_op_done_1782
+.Lx_op_heap_1782:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1781:
+.Lx_op_done_1782:
     sub rsp, 16
     mov [rsp], rax
     mov rcx, [rbp+128]
@@ -31300,15 +31373,15 @@ _enc_all:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1783
+    jz .Lx_op_heap_1784
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1783
-.Lx_op_heap_1783:
+    jmp .Lx_op_done_1784
+.Lx_op_heap_1784:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1783:
+.Lx_op_done_1784:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+176]
@@ -31344,7 +31417,7 @@ _enc_all:
     add rsp, 384
     pop rbp
     jmp _enc_all
-.Lx_end_1748:
+.Lx_end_1749:
     add rsp, 384
     pop rbp
     ret
@@ -31369,32 +31442,32 @@ _main:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1786
+    jz .Lx_op_heap_1787
     cmp rcx, rax
     setl al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1786
-.Lx_op_heap_1786:
+    jmp .Lx_op_done_1787
+.Lx_op_heap_1787:
     mov rdi, rcx
     mov rsi, rax
     call _rail_lt@PLT
-.Lx_op_done_1786:
+.Lx_op_done_1787:
     cmp rax, 1
-    je .Lx_else_1785
-    jmp .Lx_after_1787
+    je .Lx_else_1786
+    jmp .Lx_after_1788
     .p2align 3
-.Lx_str_1787:
+.Lx_str_1788:
     .asciz "usage: encode.rail <model.lb> <table.tok> <file> <out.rz> <chunk tokens> [ids out]"
     .p2align 3
-.Lx_after_1787:
-    lea rax, [rip+.Lx_str_1787]
+.Lx_after_1788:
+    lea rax, [rip+.Lx_str_1788]
     mov rdi, rax
     call _rail_print
     mov [rbp+16], rax
     mov rax, 3
-    jmp .Lx_end_1785
-.Lx_else_1785:
+    jmp .Lx_end_1786
+.Lx_else_1786:
     call _rail_args
     sub rsp, 16
     mov [rsp], rax
@@ -31416,17 +31489,17 @@ _main:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1789
+    jz .Lx_op_heap_1790
     cmp rcx, rax
     setl al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1789
-.Lx_op_heap_1789:
+    jmp .Lx_op_done_1790
+.Lx_op_heap_1790:
     mov rdi, rcx
     mov rsi, rax
     call _rail_lt@PLT
-.Lx_op_done_1789:
+.Lx_op_done_1790:
     sub rsp, 16
     mov [rsp], rax
     mov rcx, [rbp+16]
@@ -31434,46 +31507,46 @@ _main:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1791
+    jz .Lx_op_heap_1792
     cmp rcx, rax
     setg al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1791
-.Lx_op_heap_1791:
+    jmp .Lx_op_done_1792
+.Lx_op_heap_1792:
     mov rdi, rcx
     mov rsi, rax
     call _rail_gt@PLT
-.Lx_op_done_1791:
+.Lx_op_done_1792:
     mov rcx, [rsp]
     add rsp, 16
     or rax, rcx
     cmp rax, 1
-    je .Lx_else_1788
-    jmp .Lx_after_1794
+    je .Lx_else_1789
+    jmp .Lx_after_1795
     .p2align 3
-.Lx_str_1794:
+.Lx_str_1795:
     .asciz "chunk tokens: 1 to 8192"
     .p2align 3
-.Lx_after_1794:
-    lea rax, [rip+.Lx_str_1794]
+.Lx_after_1795:
+    lea rax, [rip+.Lx_str_1795]
     mov rdi, rax
     call _zfail
-    jmp .Lx_end_1788
-.Lx_else_1788:
+    jmp .Lx_end_1789
+.Lx_else_1789:
     mov rax, 1
-.Lx_end_1788:
+.Lx_end_1789:
     mov [rbp+24], rax
     lea rax, [rip+_rail_nil]
     sub rsp, 16
     mov [rsp], rax
-    jmp .Lx_after_1795
+    jmp .Lx_after_1796
     .p2align 3
-.Lx_str_1795:
+.Lx_str_1796:
     .asciz ""
     .p2align 3
-.Lx_after_1795:
-    lea rax, [rip+.Lx_str_1795]
+.Lx_after_1796:
+    lea rax, [rip+.Lx_str_1796]
     mov rdi, rax
     mov rsi, [rsp]
     add rsp, 16
@@ -31621,31 +31694,31 @@ _main:
     add rsp, 16
     or rax, rcx
     cmp rax, 1
-    je .Lx_else_1796
-    jmp .Lx_after_1806
+    je .Lx_else_1797
+    jmp .Lx_after_1807
     .p2align 3
-.Lx_str_1806:
+.Lx_str_1807:
     .asciz "the table is not tools/tok_table.py's"
     .p2align 3
-.Lx_after_1806:
-    lea rax, [rip+.Lx_str_1806]
+.Lx_after_1807:
+    lea rax, [rip+.Lx_str_1807]
     mov rdi, rax
     call _zfail
-    jmp .Lx_end_1796
-.Lx_else_1796:
+    jmp .Lx_end_1797
+.Lx_else_1797:
     mov rax, 1
-.Lx_end_1796:
+.Lx_end_1797:
     mov [rbp+48], rax
     lea rax, [rip+_rail_nil]
     sub rsp, 16
     mov [rsp], rax
-    jmp .Lx_after_1807
+    jmp .Lx_after_1808
     .p2align 3
-.Lx_str_1807:
+.Lx_str_1808:
     .asciz ""
     .p2align 3
-.Lx_after_1807:
-    lea rax, [rip+.Lx_str_1807]
+.Lx_after_1808:
+    lea rax, [rip+.Lx_str_1808]
     mov rdi, rax
     mov rsi, [rsp]
     add rsp, 16
@@ -31742,20 +31815,20 @@ _main:
     mov rsi, rax
     call _rail_eq@PLT
     cmp rax, 1
-    je .Lx_else_1808
-    jmp .Lx_after_1810
+    je .Lx_else_1809
+    jmp .Lx_after_1811
     .p2align 3
-.Lx_str_1810:
+.Lx_str_1811:
     .asciz "the tokens do not rebuild the file; nothing is written"
     .p2align 3
-.Lx_after_1810:
-    lea rax, [rip+.Lx_str_1810]
+.Lx_after_1811:
+    lea rax, [rip+.Lx_str_1811]
     mov rdi, rax
     call _zfail
-    jmp .Lx_end_1808
-.Lx_else_1808:
+    jmp .Lx_end_1809
+.Lx_else_1809:
     mov rax, 1
-.Lx_end_1808:
+.Lx_end_1809:
     mov [rbp+88], rax
     mov rax, [rbp+80]
     mov rdi, rax
@@ -31772,29 +31845,29 @@ _main:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1812
+    jz .Lx_op_heap_1813
     cmp rcx, rax
     setg al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1812
-.Lx_op_heap_1812:
+    jmp .Lx_op_done_1813
+.Lx_op_heap_1813:
     mov rdi, rcx
     mov rsi, rax
     call _rail_gt@PLT
-.Lx_op_done_1812:
+.Lx_op_done_1813:
     cmp rax, 1
-    je .Lx_else_1811
+    je .Lx_else_1812
     lea rax, [rip+_rail_nil]
     sub rsp, 16
     mov [rsp], rax
-    jmp .Lx_after_1813
+    jmp .Lx_after_1814
     .p2align 3
-.Lx_str_1813:
+.Lx_str_1814:
     .asciz ""
     .p2align 3
-.Lx_after_1813:
-    lea rax, [rip+.Lx_str_1813]
+.Lx_after_1814:
+    lea rax, [rip+.Lx_str_1814]
     mov rdi, rax
     mov rsi, [rsp]
     add rsp, 16
@@ -31825,19 +31898,6 @@ _main:
     lea rax, [rip+_rail_nil]
     sub rsp, 16
     mov [rsp], rax
-    jmp .Lx_after_1814
-    .p2align 3
-.Lx_str_1814:
-    .asciz "\n"
-    .p2align 3
-.Lx_after_1814:
-    lea rax, [rip+.Lx_str_1814]
-    mov rdi, rax
-    mov rsi, [rsp]
-    add rsp, 16
-    call _rail_cons
-    sub rsp, 16
-    mov [rsp], rax
     jmp .Lx_after_1815
     .p2align 3
 .Lx_str_1815:
@@ -31845,10 +31905,23 @@ _main:
     .p2align 3
 .Lx_after_1815:
     lea rax, [rip+.Lx_str_1815]
+    mov rdi, rax
+    mov rsi, [rsp]
+    add rsp, 16
+    call _rail_cons
     sub rsp, 16
     mov [rsp], rax
-    jmp .Lx_after_lam_1816
-_x86_lambda_1816:
+    jmp .Lx_after_1816
+    .p2align 3
+.Lx_str_1816:
+    .asciz "\n"
+    .p2align 3
+.Lx_after_1816:
+    lea rax, [rip+.Lx_str_1816]
+    sub rsp, 16
+    mov [rsp], rax
+    jmp .Lx_after_lam_1817
+_x86_lambda_1817:
     push rbp
     sub rsp, 48
     mov rbp, rsp
@@ -31859,11 +31932,11 @@ _x86_lambda_1816:
     add rsp, 48
     pop rbp
     ret
-.Lx_after_lam_1816:
+.Lx_after_lam_1817:
     mov rdi, 24
     call _rail_alloc
     mov qword ptr [rax], 4
-    lea rcx, [rip+_x86_lambda_1816]
+    lea rcx, [rip+_x86_lambda_1817]
     mov [rax+8], rcx
     mov qword ptr [rax+16], 0
     sub rsp, 16
@@ -31899,25 +31972,25 @@ _x86_lambda_1816:
     mov rdi, [rsp]
     add rsp, 16
     call _rail_write_file
-    jmp .Lx_end_1811
-.Lx_else_1811:
+    jmp .Lx_end_1812
+.Lx_else_1812:
     mov rax, 1
-.Lx_end_1811:
+.Lx_end_1812:
     mov [rbp+104], rax
     mov rcx, [rbp+96]
     mov rax, [rbp+16]
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1817
+    jz .Lx_op_heap_1818
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1817
-.Lx_op_heap_1817:
+    jmp .Lx_op_done_1818
+.Lx_op_heap_1818:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1817:
+.Lx_op_done_1818:
     sub rsp, 16
     mov [rsp], rax
     mov rax, 3
@@ -31926,15 +31999,15 @@ _x86_lambda_1816:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1819
+    jz .Lx_op_heap_1820
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1819
-.Lx_op_heap_1819:
+    jmp .Lx_op_done_1820
+.Lx_op_heap_1820:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1819:
+.Lx_op_done_1820:
     sub rsp, 16
     mov [rsp], rax
     mov rax, [rbp+16]
@@ -31943,7 +32016,7 @@ _x86_lambda_1816:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1820
+    jz .Lx_op_heap_1821
     mov r10, rax
     sar r10, 1
     mov rax, rcx
@@ -31951,23 +32024,23 @@ _x86_lambda_1816:
     cqo
     idiv r10
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1820
-.Lx_op_heap_1820:
+    jmp .Lx_op_done_1821
+.Lx_op_heap_1821:
     mov rdi, rcx
     mov rsi, rax
     call _rail_div@PLT
-.Lx_op_done_1820:
+.Lx_op_done_1821:
     mov [rbp+112], rax
     lea rax, [rip+_rail_nil]
     sub rsp, 16
     mov [rsp], rax
-    jmp .Lx_after_1821
+    jmp .Lx_after_1822
     .p2align 3
-.Lx_str_1821:
+.Lx_str_1822:
     .asciz ""
     .p2align 3
-.Lx_after_1821:
-    lea rax, [rip+.Lx_str_1821]
+.Lx_after_1822:
+    lea rax, [rip+.Lx_str_1822]
     mov rdi, rax
     mov rsi, [rsp]
     add rsp, 16
@@ -32000,15 +32073,15 @@ _x86_lambda_1816:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1822
+    jz .Lx_op_heap_1823
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1822
-.Lx_op_heap_1822:
+    jmp .Lx_op_done_1823
+.Lx_op_heap_1823:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1822:
+.Lx_op_done_1823:
     sub rsp, 16
     mov [rsp], rax
     mov rdi, [rsp+16]
@@ -32024,31 +32097,31 @@ _x86_lambda_1816:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1824
+    jz .Lx_op_heap_1825
     sar rcx, 1
     sar rax, 1
     imul rax, rcx
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1824
-.Lx_op_heap_1824:
+    jmp .Lx_op_done_1825
+.Lx_op_heap_1825:
     mov rdi, rcx
     mov rsi, rax
     call _rail_mul@PLT
-.Lx_op_done_1824:
+.Lx_op_done_1825:
     mov rcx, [rsp]
     add rsp, 16
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1826
+    jz .Lx_op_heap_1827
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1826
-.Lx_op_heap_1826:
+    jmp .Lx_op_done_1827
+.Lx_op_heap_1827:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1826:
+.Lx_op_done_1827:
     sub rsp, 16
     mov [rsp], rax
     mov rcx, 13
@@ -32056,34 +32129,17 @@ _x86_lambda_1816:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1827
+    jz .Lx_op_heap_1828
     sar rcx, 1
     sar rax, 1
     imul rax, rcx
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1827
-.Lx_op_heap_1827:
+    jmp .Lx_op_done_1828
+.Lx_op_heap_1828:
     mov rdi, rcx
     mov rsi, rax
     call _rail_mul@PLT
-.Lx_op_done_1827:
-    mov rcx, [rsp]
-    add rsp, 16
-    mov r10, rcx
-    and r10, rax
-    test r10, 1
-    jz .Lx_op_heap_1829
-    add rax, rcx
-    dec rax
-    jmp .Lx_op_done_1829
-.Lx_op_heap_1829:
-    mov rdi, rcx
-    mov rsi, rax
-    call _rail_add@PLT
-.Lx_op_done_1829:
-    sub rsp, 16
-    mov [rsp], rax
-    mov rax, 129
+.Lx_op_done_1828:
     mov rcx, [rsp]
     add rsp, 16
     mov r10, rcx
@@ -32098,6 +32154,23 @@ _x86_lambda_1816:
     mov rsi, rax
     call _rail_add@PLT
 .Lx_op_done_1830:
+    sub rsp, 16
+    mov [rsp], rax
+    mov rax, 129
+    mov rcx, [rsp]
+    add rsp, 16
+    mov r10, rcx
+    and r10, rax
+    test r10, 1
+    jz .Lx_op_heap_1831
+    add rax, rcx
+    dec rax
+    jmp .Lx_op_done_1831
+.Lx_op_heap_1831:
+    mov rdi, rcx
+    mov rsi, rax
+    call _rail_add@PLT
+.Lx_op_done_1831:
     mov rdi, rax
     call _rail_rc_alloc
     mov [rbp+128], rax
@@ -32105,13 +32178,13 @@ _x86_lambda_1816:
     mov rdi, rax
     call _rail_rc_alloc
     mov [rbp+136], rax
-    jmp .Lx_after_1831
+    jmp .Lx_after_1832
     .p2align 3
-.Lx_str_1831:
+.Lx_str_1832:
     .asciz "5241494c5a303031"
     .p2align 3
-.Lx_after_1831:
-    lea rax, [rip+.Lx_str_1831]
+.Lx_after_1832:
+    lea rax, [rip+.Lx_str_1832]
     mov rdi, rax
     call _rail_chars
     sub rsp, 16
@@ -32414,15 +32487,15 @@ _x86_lambda_1816:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1835
+    jz .Lx_op_heap_1836
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1835
-.Lx_op_heap_1835:
+    jmp .Lx_op_done_1836
+.Lx_op_heap_1836:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1835:
+.Lx_op_done_1836:
     sub rsp, 16
     mov [rsp], rax
     mov rax, 1
@@ -32459,15 +32532,15 @@ _x86_lambda_1816:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1836
+    jz .Lx_op_heap_1837
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1836
-.Lx_op_heap_1836:
+    jmp .Lx_op_done_1837
+.Lx_op_heap_1837:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1836:
+.Lx_op_done_1837:
     mov rdi, rax
     call _rail_rc_alloc
     sub rsp, 16
@@ -32501,31 +32574,31 @@ _x86_lambda_1816:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1838
+    jz .Lx_op_heap_1839
     sar rcx, 1
     sar rax, 1
     imul rax, rcx
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1838
-.Lx_op_heap_1838:
+    jmp .Lx_op_done_1839
+.Lx_op_heap_1839:
     mov rdi, rcx
     mov rsi, rax
     call _rail_mul@PLT
-.Lx_op_done_1838:
+.Lx_op_done_1839:
     mov rcx, [rsp]
     add rsp, 16
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1840
+    jz .Lx_op_heap_1841
     add rax, rcx
     dec rax
-    jmp .Lx_op_done_1840
-.Lx_op_heap_1840:
+    jmp .Lx_op_done_1841
+.Lx_op_heap_1841:
     mov rdi, rcx
     mov rsi, rax
     call _rail_add@PLT
-.Lx_op_done_1840:
+.Lx_op_done_1841:
     sub rsp, 16
     mov [rsp], rax
     mov rdi, [rsp+240]
@@ -32593,13 +32666,13 @@ _x86_lambda_1816:
     lea rax, [rip+_rail_nil]
     sub rsp, 16
     mov [rsp], rax
-    jmp .Lx_after_1842
+    jmp .Lx_after_1843
     .p2align 3
-.Lx_str_1842:
+.Lx_str_1843:
     .asciz ""
     .p2align 3
-.Lx_after_1842:
-    lea rax, [rip+.Lx_str_1842]
+.Lx_after_1843:
+    lea rax, [rip+.Lx_str_1843]
     mov rdi, rax
     mov rsi, [rsp]
     add rsp, 16
@@ -32650,32 +32723,32 @@ _x86_lambda_1816:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1845
+    jz .Lx_op_heap_1846
     cmp rcx, rax
     setl al
     movzx rax, al
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1845
-.Lx_op_heap_1845:
+    jmp .Lx_op_done_1846
+.Lx_op_heap_1846:
     mov rdi, rcx
     mov rsi, rax
     call _rail_lt@PLT
-.Lx_op_done_1845:
+.Lx_op_done_1846:
     cmp rax, 1
-    je .Lx_else_1844
-    jmp .Lx_after_1847
+    je .Lx_else_1845
+    jmp .Lx_after_1848
     .p2align 3
-.Lx_str_1847:
+.Lx_str_1848:
     .asciz "cannot create the archive"
     .p2align 3
-.Lx_after_1847:
-    lea rax, [rip+.Lx_str_1847]
+.Lx_after_1848:
+    lea rax, [rip+.Lx_str_1848]
     mov rdi, rax
     call _zfail
-    jmp .Lx_end_1844
-.Lx_else_1844:
+    jmp .Lx_end_1845
+.Lx_else_1845:
     mov rax, 1
-.Lx_end_1844:
+.Lx_end_1845:
     mov [rbp+272], rax
     mov rax, [rbp+264]
     sub rsp, 16
@@ -32725,31 +32798,31 @@ _x86_lambda_1816:
     mov rsi, rax
     call _rail_ne@PLT
     cmp rax, 1
-    je .Lx_else_1850
-    jmp .Lx_after_1853
+    je .Lx_else_1851
+    jmp .Lx_after_1854
     .p2align 3
-.Lx_str_1853:
+.Lx_str_1854:
     .asciz "short write"
     .p2align 3
-.Lx_after_1853:
-    lea rax, [rip+.Lx_str_1853]
+.Lx_after_1854:
+    lea rax, [rip+.Lx_str_1854]
     mov rdi, rax
     call _zfail
-    jmp .Lx_end_1850
-.Lx_else_1850:
+    jmp .Lx_end_1851
+.Lx_else_1851:
     mov rax, 1
-.Lx_end_1850:
+.Lx_end_1851:
     mov [rbp+296], rax
     lea rax, [rip+_rail_nil]
     sub rsp, 16
     mov [rsp], rax
-    jmp .Lx_after_1854
+    jmp .Lx_after_1855
     .p2align 3
-.Lx_str_1854:
+.Lx_str_1855:
     .asciz " ms"
     .p2align 3
-.Lx_after_1854:
-    lea rax, [rip+.Lx_str_1854]
+.Lx_after_1855:
+    lea rax, [rip+.Lx_str_1855]
     mov rdi, rax
     mov rsi, [rsp]
     add rsp, 16
@@ -32761,15 +32834,15 @@ _x86_lambda_1816:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1855
+    jz .Lx_op_heap_1856
     sub rcx, rax
     lea rax, [rcx+1]
-    jmp .Lx_op_done_1855
-.Lx_op_heap_1855:
+    jmp .Lx_op_done_1856
+.Lx_op_heap_1856:
     mov rdi, rcx
     mov rsi, rax
     call _rail_sub@PLT
-.Lx_op_done_1855:
+.Lx_op_done_1856:
     sub rsp, 16
     mov [rsp], rax
     mov rax, 2000001
@@ -32778,7 +32851,7 @@ _x86_lambda_1816:
     mov r10, rcx
     and r10, rax
     test r10, 1
-    jz .Lx_op_heap_1857
+    jz .Lx_op_heap_1858
     mov r10, rax
     sar r10, 1
     mov rax, rcx
@@ -32786,12 +32859,12 @@ _x86_lambda_1816:
     cqo
     idiv r10
     lea rax, [rax*2+1]
-    jmp .Lx_op_done_1857
-.Lx_op_heap_1857:
+    jmp .Lx_op_done_1858
+.Lx_op_heap_1858:
     mov rdi, rcx
     mov rsi, rax
     call _rail_div@PLT
-.Lx_op_done_1857:
+.Lx_op_done_1858:
     mov rdi, rax
     call _rail_show
     mov rdi, rax
@@ -32800,13 +32873,13 @@ _x86_lambda_1816:
     call _rail_cons
     sub rsp, 16
     mov [rsp], rax
-    jmp .Lx_after_1858
+    jmp .Lx_after_1859
     .p2align 3
-.Lx_str_1858:
+.Lx_str_1859:
     .asciz " bytes; "
     .p2align 3
-.Lx_after_1858:
-    lea rax, [rip+.Lx_str_1858]
+.Lx_after_1859:
+    lea rax, [rip+.Lx_str_1859]
     mov rdi, rax
     mov rsi, [rsp]
     add rsp, 16
@@ -32822,13 +32895,13 @@ _x86_lambda_1816:
     call _rail_cons
     sub rsp, 16
     mov [rsp], rax
-    jmp .Lx_after_1859
+    jmp .Lx_after_1860
     .p2align 3
-.Lx_str_1859:
+.Lx_str_1860:
     .asciz ": archive "
     .p2align 3
-.Lx_after_1859:
-    lea rax, [rip+.Lx_str_1859]
+.Lx_after_1860:
+    lea rax, [rip+.Lx_str_1860]
     mov rdi, rax
     mov rsi, [rsp]
     add rsp, 16
@@ -32844,13 +32917,13 @@ _x86_lambda_1816:
     call _rail_cons
     sub rsp, 16
     mov [rsp], rax
-    jmp .Lx_after_1860
+    jmp .Lx_after_1861
     .p2align 3
-.Lx_str_1860:
+.Lx_str_1861:
     .asciz " tokens, chunk "
     .p2align 3
-.Lx_after_1860:
-    lea rax, [rip+.Lx_str_1860]
+.Lx_after_1861:
+    lea rax, [rip+.Lx_str_1861]
     mov rdi, rax
     mov rsi, [rsp]
     add rsp, 16
@@ -32866,13 +32939,13 @@ _x86_lambda_1816:
     call _rail_cons
     sub rsp, 16
     mov [rsp], rax
-    jmp .Lx_after_1861
+    jmp .Lx_after_1862
     .p2align 3
-.Lx_str_1861:
+.Lx_str_1862:
     .asciz " bytes, "
     .p2align 3
-.Lx_after_1861:
-    lea rax, [rip+.Lx_str_1861]
+.Lx_after_1862:
+    lea rax, [rip+.Lx_str_1862]
     mov rdi, rax
     mov rsi, [rsp]
     add rsp, 16
@@ -32895,7 +32968,7 @@ _x86_lambda_1816:
     call _rail_print
     mov [rbp+304], rax
     mov rax, 1
-.Lx_end_1785:
+.Lx_end_1786:
     add rsp, 480
     pop rbp
     ret

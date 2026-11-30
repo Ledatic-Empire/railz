@@ -32,9 +32,14 @@ jobs:
           ls -l snap
       - name: Open it, then plant one ulp
         run: venv/bin/python -I py/open.py snap ${{ inputs.archive == 'full' && ' ' || '--quick' }} | tee python-open.txt; exit ${PIPESTATUS[0]}
+      - name: The opener's own plants, and what the archive does and does not notice (quick only)
+        if: inputs.archive != 'full'
+        run: |
+          PYTHON=venv/bin/python ./selftest.sh py snap | tee python-selftest.txt; rc=${PIPESTATUS[0]}
+          venv/bin/python -I py/plants.py snap | tee python-plants.txt; exit $((rc + PIPESTATUS[0]))
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: python-records
-          path: python-open.txt
+          path: python-*.txt
           if-no-files-found: ignore

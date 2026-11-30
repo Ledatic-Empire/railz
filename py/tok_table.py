@@ -1,11 +1,10 @@
-#!/usr/bin/env python3.11
-"""The one table the encoder and the decoder share (NUMERICS Z0): Qwen3-0.6B's vocabulary and merges in
-lowbit's LBTOK1 layout (../lowbit/l8/convert_tok.py, read by ../lowbit/l8/tok.rail), with two changes:
+"""The one table the encoder and the decoder share (NUMERICS Z5): Qwen3-0.6B's vocabulary and merges in
+the layout src/tok.rail reads (LBTOK1, described in NUMERICS Z5), with two choices:
 no added tokens (so every id the tokenizer can emit is in the alphabet and a file holding the text
 "<|endoftext|>" is ordinary text), and no mark ranges (this model's pretokenizer regex has no \\p{M};
 with the M set empty, tok.rail's matcher is that regex). The letter and number ranges are Unicode
 14.0.0's, read from unicode14.txt, so the table is the same bytes under any Python.
-    python3.11 -I tools/tok_table.py <snapshot dir> <out.tok>
+    python3 -I py/tok_table.py <snapshot dir> <out.tok>
 """
 import hashlib
 import json
@@ -45,7 +44,7 @@ def ranges(pred):
 
 
 def frozen_ranges():
-    """The letter and number ranges of Unicode 14.0.0, from the file beside this one (NUMERICS Z0)."""
+    """The letter and number ranges of Unicode 14.0.0, from the file beside this one (NUMERICS Z5)."""
     got, want, cur = {}, {}, None
     for line in (Path(__file__).parent / "unicode14.txt").read_text().splitlines():
         if line.startswith("#"):

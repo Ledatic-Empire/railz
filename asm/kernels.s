@@ -6,9 +6,10 @@
 # Rail's x86 backend ignores `link`, so this file is handed to gcc beside the emitted program; the
 # names are bare ELF symbols, which is what the backend's `call name@PLT` resolves.
 #
-# No arm64 machine in this house runs x86 code: this file is held to the Python reference's dumps by
-# l2/test_qmatvec4.c and l2/test_quant_blk8.c, and to the Rail loops by l4/test_attn.rail, on the
-# x86 runner itself before the engine runs (.github/workflows/lowbit-x86.yml).
+# The l2/, l3/, l4/ and l6/ names are files of the engine's source tree, which is not in this
+# repository; NUMERICS.md R2 and R3 are src/MODEL.md's M2 and M3. This file is hand-written. In
+# the engine's own tests it is held to the Python reference's dumps and to the Rail loops on an
+# x86-64 runner. The 1-bit kernels at the end serve other checkpoints, not this model.
 .intel_syntax noprefix
 .text
 

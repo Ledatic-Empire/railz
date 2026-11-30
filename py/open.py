@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """open.py: open an archive with the Python reference, on any machine with Python and numpy.
 
-    python3 py/open.py <snapshot dir> --quick     archive/quick.rz, 256 bytes: under a minute
+    python3 py/open.py <snapshot dir> --quick     archive/quick.rz, 256 bytes: about a minute
     python3 py/open.py <snapshot dir>             archive/enwik4.rz, 10,000 bytes: 15 to 35 minutes
 
 <snapshot dir> holds config.json, tokenizer.json and model.safetensors of
 mlx-community/Qwen3-0.6B-4bit at revision 73e3e38d981303bc594367cd910ea6eb48349da8, fetched from
-Hugging Face. Nothing of ours is needed beyond this directory and the archive.
+Hugging Face. Nothing else is needed beyond this repository.
 
 Two checks, exit 0 and a last line PASS only when both hold:
   1. the archive opens to the bytes whose SHA-256 is pinned below (enwik8's first 10,000, or 256)
@@ -72,6 +72,10 @@ def main():
     WANT, ARCH = ARCHIVES[name]
     print(f"machine: {platform.system()} {platform.machine()}; {platform.processor() or 'cpu unnamed'}; "
           f"python {platform.python_version()}; numpy {np.__version__}", flush=True)
+    for f in ("config.json", "tokenizer.json", "model.safetensors"):
+        if not (Path(snap) / f).is_file():
+            print(f"FAIL: {snap}/{f} is missing (the README's three downloads)")
+            return 1
     if sha(Path(snap) / "model.safetensors") != WEIGHTS:
         print("FAIL: model.safetensors is not the pinned checkpoint")
         return 1
@@ -82,7 +86,10 @@ def main():
         return 1
     with tempfile.TemporaryDirectory() as d:
         tok = Path(d) / "table.tok"
-        subprocess.run([sys.executable, "-I", str(HERE / "tok_table.py"), snap, str(tok)], check=True, stdout=subprocess.DEVNULL)
+        built = subprocess.run([sys.executable, "-I", str(HERE / "tok_table.py"), snap, str(tok)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if built.returncode != 0 or not tok.exists():
+            print("FAIL: the token table did not build (py/unicode14.txt is not Unicode 14.0.0's ranges, or tokenizer.json is not the checkpoint's)")
+            return 1
         vsha = sha(tok)
         if vsha != TABLE:
             print(f"FAIL: the token table built here is {vsha}, not the archive's")

@@ -1,0 +1,18 @@
+railz
+Copyright 2026 Ledatic
+
+This repository is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+It works with, and its release distributes a conversion of, third-party material:
+
+- Qwen3-0.6B, by Alibaba Cloud (https://huggingface.co/Qwen/Qwen3-0.6B), Apache-2.0, in the 4-bit
+  conversion published as mlx-community/Qwen3-0.6B-4bit
+  (https://huggingface.co/mlx-community/Qwen3-0.6B-4bit, revision
+  73e3e38d981303bc594367cd910ea6eb48349da8), Apache-2.0. The release asset qwen3-0.6b.lb holds that
+  checkpoint's weights, unchanged in value, in another file layout; qwen3-0.6b.tok is built from its
+  tokenizer.json by py/tok_table.py.
+- The archives in archive/ decode to the first 10,000 and the first 256 bytes of enwik8
+  (https://mattmahoney.net/dc/textdata.html), an extract of the English Wikipedia of 2006-03-03,
+  whose text is under CC BY-SA and the GFDL.
+- py/unicode14.txt is derived from the Unicode Character Database, version 14.0.0
+  (https://www.unicode.org/license.txt).

@@ -1,9 +1,9 @@
-"""Read an MLX safetensors checkpoint into numpy, exactly (lowbit L1).
+"""Read an MLX safetensors checkpoint into numpy, exactly (src/MODEL.md, M0).
 
-MLX's affine layout, as stored by mlx-community checkpoints (measured on Qwen3-0.6B-4bit,
-2026-11-03) and by PrismML's 1-bit Bonsai (2026-11-05): `<name>.weight` is U32 [out, in / (32 / bits)],
+MLX's affine layout, as stored by mlx-community checkpoints (Qwen3-0.6B-4bit here; the reader also
+handles 1-bit checkpoints with F16 scales, which this repository does not use): `<name>.weight` is U32 [out, in / (32 / bits)],
 32 / bits codes per word, code j of a word in bits (bits j) .. (bits (j + 1) - 1) (little end first);
-`<name>.scales` and `<name>.biases` are BF16 (mlx-community) or F16 (Bonsai) [out, in/group]; a
+`<name>.scales` and `<name>.biases` are BF16 or F16 [out, in/group]; a
 weight is w = scale * q + bias with q in 0 .. 2^bits - 1. bf16 and f16 widen to float64 exactly
 (their significands fit), so nothing here rounds.
 """
@@ -58,7 +58,7 @@ class Checkpoint:
 
     @property
     def bits(self):
-        """The checkpoint's code width (4 for mlx-community's, 1 for Bonsai's), from config.json."""
+        """The checkpoint's code width (4 here), from config.json."""
         q = self.config.get("quantization") or self.config.get("quantization_config") or {"bits": 4}
         return int(q["bits"])
 

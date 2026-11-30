@@ -1,9 +1,8 @@
-"""Rail's stdlib/math_exact.rail in Python, step for step (lowbit L1).
+"""The fixed-point functions of src/MODEL.md (M1, M1a, M1b): Rail's stdlib/math_exact.rail in Python, step for step.
 
 Fixed point with 24 fractional bits. Rail's integer `/` truncates toward zero; Python's `//`
 floors, so every division here goes through tdiv. The functions take and return numpy int64
-arrays (or Python ints) and must give the integers Rail gives; lowbit/ref/test_fixed.py holds
-them to values Rail printed.
+arrays (or Python ints) and must give the integers Rail gives.
 """
 import numpy as np
 
@@ -88,41 +87,3 @@ def quant(x):
 
 def back(xq):
     return np.asarray(xq, dtype=np.int64).astype(np.float64) / 16777216.0
-
-
-# ---- L5 (Qwen3.5's gated delta rule): log, softplus, sigmoid in the same 24-bit fixed point ----
-# These are the spec's integer algorithms; the Rail side (lowbit's own fx_log, fx_softplus,
-# fx_sigmoid) must give the same integers, and ref/test_fixed.py will hold them to values Rail prints.
-
-def log_fx(yq):
-    """ln(y) * S for Y = y * S > 0: y = m * 2^k with m in [1, 2), ln m = 2 atanh((m-1)/(m+1)) by
-    six odd terms (z < 1/3, so the seventh is below one unit), plus k * ln 2."""
-    yq = np.asarray(yq, dtype=np.int64)
-    k = np.floor(np.log2(np.maximum(yq, 1))).astype(np.int64) - 24     # the bit position only
-    mq = np.where(k >= 0, yq >> np.maximum(k, 0), yq << np.maximum(-k, 0))   # m * S in [S, 2S)
-    z = tdiv((mq - S) * S, mq + S)
-    z2 = tdiv(z * z, S)
-    p = tdiv(z2, 11) + tdiv(S, 9)
-    p = tdiv(p * z2, S) + tdiv(S, 7)
-    p = tdiv(p * z2, S) + tdiv(S, 5)
-    p = tdiv(p * z2, S) + tdiv(S, 3)
-    p = tdiv(p * z2, S) + S
-    return k * LN2 + 2 * tdiv(p * z, S)
-
-
-def softplus_fx(uq):
-    """ln(1 + e^u) * S for U = u * S. Above 20 the answer is u to within one unit (e^-20 < 2^-24);
-    below -24 it is e^u itself (the log would see 1 + 2^-24)."""
-    uq = np.asarray(uq, dtype=np.int64)
-    big = uq > 20 * S
-    small = uq < -24 * S
-    e = exp_fx(np.where(big | small, 0, uq))
-    mid = log_fx(S + e)
-    return np.where(big, uq, np.where(small, exp_fx(np.where(small, uq, 0)), mid))
-
-
-def sigmoid_fx(bq):
-    """1 / (1 + e^-b) * S for B = b * S: S^2 / (S + e^-b * S) in integers."""
-    bq = np.asarray(bq, dtype=np.int64)
-    e = exp_fx(-bq)
-    return tdiv(np.int64(S) * S, S + e)

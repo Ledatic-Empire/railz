@@ -1,0 +1,28 @@
+python3 -I py/plants.py <snap>, 2026-11-30, Apple M4 (macOS, arm64), Python 3.11.14, numpy 2.4.2
+archive: archive/quick.rz
+required:
+ok   opened   nothing changed
+ok   refused  one logit of one row, one unit in the last place up
+ok   opened   the same plant on an archive written without the row key (the control: Z1 alone is deaf)
+ok   refused  one 4-bit weight of layer 0 q: 10 to 11
+ok   refused  one 4-bit weight of layer 27 down: 9 to 8
+ok   refused  one 4-bit weight of the embedding and head: 6 to 7
+ok   refused  one sign in the position rotation (MODEL M5)
+measured, a different arithmetic everywhere:
+     opened   float64 sums in numpy's pairwise order, not left to right (M4, M6)
+     opened   activations rounded half to even, not half away (M2)
+     refused  SiLU with the C library's exp, not the fixed-point one (M7)
+     opened   the fixed-point conversion rounded half to even (M1)
+measured, an error inside the model (one layer's MLP output, before the residual add):
+     opened   layer 0, 1 of 1024 elements, one step: one unit in the last place
+     opened   layer 0, 1024 of 1024 elements, every step: one unit in the last place
+     opened   layer 27, 1 of 1024 elements, one step: one unit in the last place
+     opened   layer 27, 1024 of 1024 elements, every step: one unit in the last place
+     opened   layer 0, 1024 of 1024 elements, every step: a relative error of 2^-40
+     opened   layer 0, 1024 of 1024 elements, every step: a relative error of 2^-30
+     refused  layer 0, 1024 of 1024 elements, every step: a relative error of 2^-24
+     opened   layer 27, 1024 of 1024 elements, every step: a relative error of 2^-40
+     opened   layer 27, 1024 of 1024 elements, every step: a relative error of 2^-30
+     opened   layer 27, 1024 of 1024 elements, every step: a relative error of 2^-24
+     refused  layer 27, 1024 of 1024 elements, every step: a relative error of 2^-20
+PASS

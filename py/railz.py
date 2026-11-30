@@ -1,5 +1,4 @@
-#!/usr/bin/env python3.11
-"""compress/NUMERICS.md in executable form: the reference the Rail encoder and decoder must match byte for byte.
+"""src/NUMERICS.md in executable form: the reference the Rail encoder and decoder must match byte for byte.
 
 A model is anything with reset() and step(token) -> float64 row of ROW logits. The coder is integer only.
 Z1 frequencies, Z2 the row key, Z3 the coder, Z4 chunks, Z5 the container (see NUMERICS.md).
@@ -179,7 +178,7 @@ def unpack(blob, model_sha, vocab_sha):
         raise Fail(f"model {model_sha} is not the archive's {blob[56:88].hex()}")
     if blob[88:120].hex() != vocab_sha:
         raise Fail(f"vocab table {vocab_sha} is not the archive's {blob[88:120].hex()}")
-    if chunk < 1 or n_chunks != -(-n_tokens // chunk) or len(blob) < HEADER + 6 * n_chunks:
+    if chunk < 1 or chunk > 8192 or n_chunks != -(-n_tokens // chunk) or len(blob) < HEADER + 6 * n_chunks:
         raise Fail("header counts do not agree")
     lens = [struct.unpack("<H", blob[HEADER + 6 * j:HEADER + 6 * j + 2])[0] for j in range(n_chunks)]
     marks = [blob[HEADER + 6 * j + 2:HEADER + 6 * j + 6] for j in range(n_chunks)]

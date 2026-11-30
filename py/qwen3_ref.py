@@ -1,11 +1,10 @@
-#!/usr/bin/env python3.11
-"""Qwen3 in lowbit's arithmetic, the executable form of lowbit/NUMERICS.md (lowbit L1).
+"""Qwen3-0.6B in the exact arithmetic of src/MODEL.md (named lowbit), in executable form.
 
 One token at a time, the way generation runs and the way a transcript is replayed. Every sum
 is either an exact integer (any order gives the same answer) or a float64 sum in a written
 order; every transcendental is Rail's fixed-point integer algorithm (fixed.py). What is left
-to choose, and what L1 measures, is the activation rule: how a float vector becomes the small
-integers a 4-bit weight multiplies.
+to choose is the activation rule: how a float vector becomes the small integers a 4-bit weight
+multiplies. The format uses blk8 (MODEL M2); the others are kept for comparison.
 
     rule "f64"    no activation quantization; float64 dot products (BLAS order). A precision
                   ceiling to measure the others against, not a spec path.
@@ -15,7 +14,7 @@ integers a 4-bit weight multiplies.
 
 Integer group sums are computed with float32 BLAS on integer-valued arrays: every partial sum
 of an int8 rule is an integer below 2^24 (64 * 15 * 127 = 121,920), so float32 holds each one
-exactly and the order cannot matter. That is lowbit's own argument, used here for speed.
+exactly and the order cannot matter. The Rail engine sums the same integers with integer instructions.
 """
 import math
 import sys
@@ -27,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fixed
 from st import Checkpoint
 
-TURN_BITS = 44   # RoPE frequencies as fractions of a turn, 44 fractional bits (NUMERICS.md, R1)
+TURN_BITS = 44   # RoPE frequencies as fractions of a turn, 44 fractional bits (MODEL M5)
 
 
 def seqsum(a, axis=-1):
@@ -86,7 +85,7 @@ class QLinear:
             a = pow2_scale(np.abs(xb).max(axis=1), levels)
         xq = np.clip(round_away(xb / a[:, None]), -levels, levels)    # exact: a is a power of two
         acc = np.zeros(self.out)
-        for g in range(self.groups):                                   # groups in order (R3)
+        for g in range(self.groups):                                   # groups in order (M3)
             gsum = (xq[g].astype(np.float32) @ self.codes[g]).astype(np.float64)   # exact integers
             xsum = xq[g].sum()                                          # exact integer
             acc = acc + a[g] * (self.sT[g] * gsum + self.bT[g] * xsum)
@@ -101,7 +100,7 @@ def rmsnorm(x, w, eps):
 def rope_turns(head_dim, theta):
     """Each pair's frequency as an integer fraction of a turn: round(2^44 * theta^(-2i/d) / 2pi).
 
-    Computed once from exact rationals and decimal arithmetic at 50 digits; NUMERICS.md lists the
+    Computed once from exact rationals and decimal arithmetic at 50 digits; MODEL.md lists the
     integers, so an implementation needs no transcendental at run time."""
     from decimal import Decimal, getcontext
     getcontext().prec = 50
@@ -176,7 +175,7 @@ class Qwen3:
         k = rmsnorm(k, L["k_norm"], self.eps)
         sin, cos = rope_sincos(self.pos, self.turns)
         q, k = rope(q, sin, cos), rope(k, sin, cos)
-        self.kcache[i].append(k.astype(np.float32))               # the cache holds float32 (R6)
+        self.kcache[i].append(k.astype(np.float32))               # the cache holds float32 (M6)
         self.vcache[i].append(v.astype(np.float32))
         K = np.stack(self.kcache[i]).astype(np.float64)           # [n, kv heads, hd]
         V = np.stack(self.vcache[i]).astype(np.float64)
@@ -200,23 +199,3 @@ class Qwen3:
                 trace.append(x.copy())
         self.pos += 1
         return self.embed(rmsnorm(x, self.norm, self.eps), self.rule)
-
-
-def argmax_first(logits):
-    """The greedy token: the highest logit, the lowest id on a tie."""
-    return int(np.flatnonzero(logits == logits.max())[0])
-
-
-if __name__ == "__main__":
-    import glob
-    snap = glob.glob(str(Path.home() / ".cache/huggingface/hub/models--mlx-community--Qwen3-0.6B-4bit/snapshots/*"))[0]
-    m = Qwen3(snap, sys.argv[1] if len(sys.argv) > 1 else "blk8")
-    ids = [151644, 872, 198, 9707, 151645, 198, 151644, 77091, 198]   # <|im_start|>user\nHello<|im_end|>\n<|im_start|>assistant\n
-    for t in ids:
-        logits = m.step(t)
-    out = []
-    for _ in range(8):
-        t = argmax_first(logits)
-        out.append(t)
-        logits = m.step(t)
-    print(m.rule, out)

@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lowbit" / "ref"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fixed  # noqa: E402
 
 A = 151643            # the alphabet: token ids 0 .. A-1, the ones that are byte strings

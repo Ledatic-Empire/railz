@@ -1,0 +1,34 @@
+name: open the archive with Python
+
+# The second implementation: the Python reference opens the archive from the upstream Hugging Face
+# checkpoint. Nothing of ours is fetched; py/open.py pins the checkpoint's hash.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Which chip
+        run: |
+          uname -m; grep -m1 'model name' /proc/cpuinfo; nproc; free -m | head -2; python3 --version
+      - name: numpy
+        run: python3 -m pip install --quiet numpy==2.4.2
+      - name: The checkpoint, from Hugging Face at a pinned revision
+        run: |
+          mkdir -p snap
+          for f in config.json tokenizer.json model.safetensors; do
+            curl -fL --retry 3 -sS -o snap/$f "https://huggingface.co/mlx-community/Qwen3-0.6B-4bit/resolve/73e3e38d981303bc594367cd910ea6eb48349da8/$f"
+          done
+          ls -l snap
+      - name: Open it, then plant one ulp
+        run: python3 -I py/open.py snap | tee python-open.txt; exit ${PIPESTATUS[0]}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: python-records
+          path: python-open.txt
+          if-no-files-found: ignore

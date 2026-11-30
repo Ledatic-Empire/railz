@@ -13,6 +13,11 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+      - name: While the repository is private, fetch the model with the run's token (open.sh checks the hashes)
+        if: github.event.repository.private
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download v1 -p qwen3-0.6b.lb -p qwen3-0.6b.tok -D model -R "$GITHUB_REPOSITORY"
       - name: Open the archive, plant one ulp, encode it back
         run: ./open.sh
       - uses: actions/upload-artifact@v4

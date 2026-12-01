@@ -1,0 +1,15 @@
+run 46534669626 (./open.sh quick, then ./selftest.sh), commit 5f8de43, 2026-11-30
+chip: AMD EPYC 9V74 80-Core Processor; 2 cpus; gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0; glibc 2.43
+ok   the archive opens on this chip: OPENED: 256 bytes, sha256 c01d16caf761b685b54ccab240e835d1e5186037b5677237df3a6f6fb0927130; 32242 ms
+ok   one logit one ulp up: FAIL: chunk 0: the decoded bytes are not the archive's (mark differs) (rc 1, no file)
+ok   this chip's archive is the published one, byte for byte: 256 bytes, 91 tokens, chunk 1024: archive 185 bytes; 32116 ms
+PASS
+
+ok   nothing planted, run from another directory with relative MODEL and TABLE: rc 0, PASS
+ok   one bit of the archive, pins untouched: rc 1, FAIL: a file here is not the one that was published
+ok   one bit of the archive's stream, pins moved with it: rc 1, FAIL the archive did not open (rc 1, sha256 no file): FAIL: chunk 0: the decoded bytes are not the archive's (
+ok   a one-ulp decoder that plants nothing: rc 1, FAIL the one-ulp decoder did not fail as it must (rc 0, file written): OPENED: 256 bytes, sha256 c01d16caf761b
+ok   an encode at another chunk size: rc 1, FAIL this chip's archive is not the published one (rc 0): 256 bytes, 91 tokens, chunk 64: archive 201 bytes; 3
+ok   a decoder stopped after one second: rc 1, FAIL the archive did not open (rc 124, sha256 no file) (it ran past the hour's limit and was stopped: a slow m
+ok   one bit of one weight: rc 1, FAIL: /tmp/tmp.0x2Iv0Bhqd/bad.lb is not the model (sha256 differs)
+PASS

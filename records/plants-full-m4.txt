@@ -1,0 +1,7 @@
+python3 -I py/plants.py <snap> --full, 2026-11-30, Apple M4 (macOS, arm64), Python 3.11.14, numpy 2.4.2
+archive: archive/enwik4.rz
+measured, a different arithmetic everywhere:
+     opened   float64 sums in numpy's pairwise order, not left to right (M4, M6)
+     opened   activations rounded half to even, not half away (M2)
+     refused  SiLU with the C library's exp, not the fixed-point one (M7)
+     opened   the fixed-point conversion rounded half to even (M1)

@@ -1,0 +1,42 @@
+run 46534674104 (py/open.py snap --quick, ./selftest.sh py snap, py/plants.py snap), commit 5f8de43, 2026-11-30; chip: AMD EPYC 9V45 96-Core Processor
+machine: Linux x86_64; cpu unnamed; python 3.14.4; numpy 2.4.2
+archive: archive/quick.rz
+chunk 0: 91 tokens, mark holds
+ok   the archive opens on this machine: OPENED: 256 bytes, sha256 c01d16caf761b685b54ccab240e835d1e5186037b5677237df3a6f6fb0927130; 18 s
+ok   one logit one ulp up: FAIL: chunk 0: the decoded bytes are not the archive's (mark differs)
+PASS
+
+ok   nothing planted: rc 0, PASS
+ok   one bit of the archive's stream, pin moved with it: rc 1, FAIL the archive did not open: chunk 0: the decoded bytes are not the archive's (mark differs)
+ok   a one-ulp plant that changes nothing: rc 1, FAIL the one-ulp decoder opened the archive
+ok   one bit of one weight: rc 1, FAIL: model.safetensors is not the pinned checkpoint
+ok   one letter range one code point longer: rc 1, FAIL: the token table built here is c2590f675e8cf96ec5edb5c6f684e85c09fde6d07c96bd6d12569513d4f26a3f, not the 
+PASS
+
+archive: archive/quick.rz
+required:
+ok   opened   nothing changed
+ok   refused  one logit of one row, one unit in the last place up
+ok   opened   the same plant on an archive written without the row key (the control: Z1 alone is deaf)
+ok   refused  one 4-bit weight of layer 0 q: 10 to 11
+ok   refused  one 4-bit weight of layer 27 down: 9 to 8
+ok   refused  one 4-bit weight of the embedding and head: 6 to 7
+ok   refused  one sign in the position rotation (MODEL M5)
+measured, a different arithmetic everywhere:
+     opened   float64 sums in numpy's pairwise order, not left to right (M4, M6)
+     opened   activations rounded half to even, not half away (M2)
+     refused  SiLU with the C library's exp, not the fixed-point one (M7)
+     opened   the fixed-point conversion rounded half to even (M1)
+measured, an error inside the model (one layer's MLP output, before the residual add):
+     opened   layer 0, 1 of 1024 elements, one step: one unit in the last place
+     opened   layer 0, 1024 of 1024 elements, every step: one unit in the last place
+     opened   layer 27, 1 of 1024 elements, one step: one unit in the last place
+     opened   layer 27, 1024 of 1024 elements, every step: one unit in the last place
+     opened   layer 0, 1024 of 1024 elements, every step: a relative error of 2^-40
+     opened   layer 0, 1024 of 1024 elements, every step: a relative error of 2^-30
+     refused  layer 0, 1024 of 1024 elements, every step: a relative error of 2^-24
+     opened   layer 27, 1024 of 1024 elements, every step: a relative error of 2^-40
+     opened   layer 27, 1024 of 1024 elements, every step: a relative error of 2^-30
+     opened   layer 27, 1024 of 1024 elements, every step: a relative error of 2^-24
+     refused  layer 27, 1024 of 1024 elements, every step: a relative error of 2^-20
+PASS

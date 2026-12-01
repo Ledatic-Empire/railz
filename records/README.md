@@ -1,16 +1,18 @@
 # Records
 
-What the runs printed. Each file names the run, the commit and the chip. The `chip:` line of an
-assembly record is written by `open.sh` from `/proc/cpuinfo`; the first line of a Python record was
-added by hand from the same run's log, since `py/open.py` does not read the CPU's name.
+What the runs printed, all at commit 5f8de43 (the archives, `asm/`, `py/` and `src/` have not
+changed since; `SHA256SUMS` holds them). The first line of each names the run. The `chip:` line of
+an assembly record is written by `open.sh` from `/proc/cpuinfo`; the chip on the first line of a
+Python record was added by hand from the same run's log, since `py/open.py` does not read the CPU's
+name.
 
-Made before `asm/*.s` was emitted again on 2026-11-30 (the compiler's runtime changed, the
-arithmetic did not), so the assembly in these is not byte for byte the assembly here:
+- `asm-full-xeon-6973p.txt`: `./open.sh`, the 10,000-byte archive, Intel Xeon 6973P-C
+- `asm-quick-epyc-7763.txt`: `./open.sh quick`, AMD EPYC 7763
+- `selftest-epyc-9v74.txt`: `./open.sh quick`, then `./selftest.sh`, AMD EPYC 9V74
+- `python-full-epyc-7763.txt`: `py/open.py`, the 10,000-byte archive, AMD EPYC 7763
+- `python-quick-epyc-9v45.txt`: `py/open.py --quick`, `./selftest.sh py` and `py/plants.py`, AMD EPYC 9V45
+- `plants-quick-m4.txt`: `py/plants.py`, Apple M4
+- `plants-full-m4.txt`: `py/plants.py --full` (the four whole-arithmetic changes on the 10,000-byte archive), Apple M4
 
-- `intel-2026-11-30.txt`: assembly, full archive, Intel Xeon Platinum 8573C
-- `quick-x86-2026-11-30.txt`: assembly and Python, quick archive (the Python half is unaffected)
-- `python-x86-2026-11-30.txt`: Python, full archive, AMD EPYC 9V45 (unaffected)
-
-Made with the files as they are here:
-
-- `plants-m4-2026-11-30.txt`: `py/plants.py` on an Apple M4
+Earlier runs (an Intel Xeon Platinum 8573C among them) were made with an earlier emission of the
+assembly; their records are in this repository's history.

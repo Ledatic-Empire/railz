@@ -109,20 +109,23 @@ time:
 So the precise claim is about rows, not about every operation: **the archive opens only if every
 row of logits is the writer's, bit for bit.** A deviation the arithmetic absorbs before it reaches a
 row is, as far as this format can tell, not a deviation. A longer archive gives a small error more
-chances to cross a rounding boundary, so "opens" on 91 tokens is not a promise for every file.
+chances to cross a rounding boundary, so "opens" on 91 tokens is not a promise for every file. On
+the 10,000-byte archive (2,989 tokens) the four whole-arithmetic rows read the same: pairwise sums
+and both half-to-even roundings open, the C library's `exp` is refused
+(`records/plants-full-m4.txt`).
 
 ## Where it has been run
 
-| Date | Machine | Result | Record |
+| Machine (GitHub runners, 2026-11-30) | Run | Result | Record |
 |---|---|---|---|
-| 2026-11-30 | Intel Xeon Platinum 8573C (GitHub runner), assembly, full archive | all three checks pass; the open took 1,358 s | `records/intel-2026-11-30.txt` |
-| 2026-11-30 | Intel Xeon Platinum 8573C (GitHub runner), assembly, quick archive | all three checks pass | `records/quick-x86-2026-11-30.txt` |
-| 2026-11-30 | AMD EPYC 9V45 (GitHub runner), Python 3.14.4, full archive | opens to the same SHA-256 in 1,897 s; the planted ulp fails at chunk 0 | `records/python-x86-2026-11-30.txt` |
-| 2026-11-30 | AMD EPYC 9V45 (GitHub runner), Python 3.14.4, quick archive | the same | `records/quick-x86-2026-11-30.txt` |
+| Intel Xeon 6973P-C | assembly, full archive | all three checks pass; the open took 1,315 s | `records/asm-full-xeon-6973p.txt` |
+| AMD EPYC 7763 | assembly, quick archive | all three checks pass | `records/asm-quick-epyc-7763.txt` |
+| AMD EPYC 9V74 | assembly, quick archive, then `selftest.sh` | all three checks pass; all six plants end in their FAIL | `records/selftest-epyc-9v74.txt` |
+| AMD EPYC 7763 | Python 3.14.4, full archive | opens to the same SHA-256 in 2,347 s; the planted ulp fails at chunk 0 | `records/python-full-epyc-7763.txt` |
+| AMD EPYC 9V45 | Python 3.14.4, quick archive, `selftest.sh py`, `plants.py` | the same; the plants read as in the table above | `records/python-quick-epyc-9v45.txt` |
 
-Those assembly records were made with an earlier emission of `asm/*.s` (the compiler's runtime
-changed since; the arithmetic did not). Records made with the files as they are here are listed in
-`records/README.md`, with the run and commit of each.
+All five are at commit 5f8de43, with the archives, assembly, Python and `src/` as they are here.
+`records/README.md` lists them with the plant records from the Apple M4.
 
 The archive was written on an Apple M4 by the arm64 build of the same sources, and an Apple M1 wrote
 the same 1,329 bytes on 2026-11-20. The arm64 build is not in this repository, so there is no record

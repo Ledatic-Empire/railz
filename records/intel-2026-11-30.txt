@@ -1,6 +1,0 @@
-chip: INTEL(R) XEON(R) PLATINUM 8573C; 2 cpus; gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0; glibc glibc 2.43
-compiler 6e0e888 seed sha256 faf45332988dcb91; engine lowbit sources of aacc016
-ok   the archive opens on this chip: OPENED: 10000 bytes, sha256 321868b6f37a7bc0b1253c7fa04c3823de4a6f4a61f939cd514720d2aef38284; 1358262 ms
-ok   one logit one ulp up: FAIL: chunk 0: the decoded bytes are not the archive's (mark differs) (rc 1, no file)
-ok   this chip's archive is the published one, byte for byte: 10000 bytes, 2989 tokens, chunk 1024: archive 1329 bytes; 1423016 ms
-PASS
